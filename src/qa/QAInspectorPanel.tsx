@@ -56,6 +56,45 @@ const renderMarkdown = (md: string) => {
       elements.push(<h2 key={i} style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--primary)', margin: '0 0 0.75rem', borderBottom: '1px solid rgba(59,130,246,0.2)', paddingBottom: '0.4rem' }}>{line.slice(3)}</h2>);
       i++; continue;
     }
+    if (line.trim().startsWith('|')) {
+      flushList(`flush-before-table-${i}`);
+      const splitRow = (row: string) => row.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+      const isSeparator = (row: string) => splitRow(row).every(c => /^:?-{3,}:?$/.test(c));
+      const rows: string[][] = [];
+      let header: string[] | null = null;
+      const start = i;
+      while (i < lines.length && lines[i].trim().startsWith('|')) {
+        if (isSeparator(lines[i])) {
+          // The row before the separator is the header.
+          if (rows.length > 0 && header === null) header = rows.pop()!;
+        } else {
+          rows.push(splitRow(lines[i]));
+        }
+        i++;
+      }
+      const cellStyle = { border: '1px solid var(--glass-border)', padding: '0.35rem 0.5rem', textAlign: 'left' as const, verticalAlign: 'top' as const };
+      elements.push(
+        <div key={`table-${start}`} style={{ overflowX: 'auto', margin: '0.5rem 0' }}>
+          <table style={{ borderCollapse: 'collapse', width: '100%', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+            {header && (
+              <thead>
+                <tr>{header.map((c, idx) => (
+                  <th key={idx} style={{ ...cellStyle, color: 'var(--text-main)', fontWeight: 600 }} dangerouslySetInnerHTML={{ __html: inlineFormat(c) }} />
+                ))}</tr>
+              </thead>
+            )}
+            <tbody>
+              {rows.map((r, ridx) => (
+                <tr key={ridx}>{r.map((c, idx) => (
+                  <td key={idx} style={cellStyle} dangerouslySetInnerHTML={{ __html: inlineFormat(c) }} />
+                ))}</tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+      continue;
+    }
     if (line.startsWith('- ')) { listBuffer.push(line.slice(2)); i++; continue; }
     if (line.startsWith('---')) {
       flushList(`flush-hr-${i}`);
@@ -158,7 +197,7 @@ export interface DockerLabInfo {
 // presentation layer (Requirements, Bug Reporter, Solutions) while pointing to
 // the real backend lab.
 export const QAInspectorPanel = ({ showDataTabs = true, dockerLab }: { showDataTabs?: boolean; dockerLab?: DockerLabInfo }) => {
-  const [activeTab, setActiveTab] = useState<'reqs' | 'db' | 'api' | 'docker' | 'solutions'>('reqs');
+  const [selectedTab, setActiveTab] = useState<'reqs' | 'db' | 'api' | 'docker' | 'solutions'>('reqs');
   const { t } = useI18n();
   const { requirementsMarkdown, dbTables, apiEndpoints, solutions, solutionsUnlocked } = useQAPanel();
   const [apiResponses, setApiResponses] = useState<Record<number, string>>({});
@@ -192,8 +231,14 @@ export const QAInspectorPanel = ({ showDataTabs = true, dockerLab }: { showDataT
 
   const tabs = [
     { id: 'reqs'      as const, label: t('tab.reqs'),      icon: <BookOpen size={14} aria-hidden="true" /> },
-    ...(showDataTabs ? [
+    // The DB viewer stays whenever the page feeds it tables, even in modules
+    // whose API moved to the Docker lab: many hints and "evidence corners"
+    // (verification codes, Registrations_Log, stored ages, account owners)
+    // live only in these tables, which are the web app's own state.
+    ...(showDataTabs || Object.keys(dbTables).length > 0 ? [
       { id: 'db'  as const, label: t('tab.db'),  icon: <Database size={14} aria-hidden="true" /> },
+    ] : []),
+    ...(showDataTabs ? [
       { id: 'api' as const, label: t('tab.api'), icon: <TerminalSquare size={14} aria-hidden="true" /> },
     ] : []),
     ...(dockerLab ? [
@@ -201,6 +246,9 @@ export const QAInspectorPanel = ({ showDataTabs = true, dockerLab }: { showDataT
     ] : []),
     { id: 'solutions' as const, label: t('tab.solutions'),  icon: <Lightbulb size={14} aria-hidden="true" /> },
   ];
+  // A tab can disappear when the page changes (e.g. no DB tables); fall back
+  // to Requirements instead of showing a panel with no selected tab.
+  const activeTab = tabs.some(tab => tab.id === selectedTab) ? selectedTab : 'reqs';
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: 'var(--bg-surface)' }}>
