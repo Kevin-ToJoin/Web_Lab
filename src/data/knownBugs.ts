@@ -14,7 +14,7 @@ import { mobileBugs } from './bugs/mobile';
 
 export type { KnownBug };
 
-// Aggregated registry of every intentionally injected bug across all six apps.
+// Aggregated registry of every intentionally injected bug across all 12 apps.
 // The Bug Reporter uses this for fuzzy-matched scoring (appId + keywords).
 export const knownBugs: KnownBug[] = [
   ...catalogBugs,

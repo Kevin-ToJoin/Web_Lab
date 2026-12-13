@@ -1,6 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
 import { useNavigate, NavLink } from 'react-router-dom';
 import { useTrading } from '../context/TradingContext';
+import { BackToHubLabel } from '../../../i18n/BackToHubLabel';
 
 const NAV = [
   { to: '/trading', label: 'Trade', end: true },
@@ -17,11 +18,22 @@ export const TradingChrome = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <div className="container animate-fade-in" style={{ paddingBottom: '4rem' }}>
-      <button className="btn btn-secondary" onClick={() => navigate('/')} style={{ marginBottom: '2rem' }}>
-        <ArrowLeft size={18} /> Back to Hub
+      <button
+        className="btn btn-secondary"
+        onClick={() => navigate('/')}
+        style={{ marginBottom: '2rem' }}
+      >
+        <ArrowLeft size={18} /> <BackToHubLabel />
       </button>
 
-      <div style={{ marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div
+        style={{
+          marginBottom: '1.5rem',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        }}
+      >
         <div>
           <h1 style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>QuantumTrader Pro</h1>
           <p>High-frequency execution platform. (Difficulty: Impossible)</p>
@@ -29,12 +41,22 @@ export const TradingChrome = ({ children }: { children: React.ReactNode }) => {
         <div style={{ textAlign: 'right' }}>
           <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Buying Power</div>
           {/* BUG TRD-02 (unrounded) surfaces on every page that shows cash */}
-          <div style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--primary)' }}>${cash}</div>
+          <div style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--primary)' }}>
+            ${cash}
+          </div>
         </div>
       </div>
 
-      <nav style={{ display: 'flex', gap: '0.5rem', marginBottom: '2rem', borderBottom: '1px solid var(--glass-border)', paddingBottom: '0.75rem' }}>
-        {NAV.map(item => (
+      <nav
+        style={{
+          display: 'flex',
+          gap: '0.5rem',
+          marginBottom: '2rem',
+          borderBottom: '1px solid var(--glass-border)',
+          paddingBottom: '0.75rem',
+        }}
+      >
+        {NAV.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
@@ -43,7 +65,9 @@ export const TradingChrome = ({ children }: { children: React.ReactNode }) => {
             style={({ isActive }) => ({
               padding: '0.4rem 1rem',
               fontSize: '0.9rem',
-              background: isActive ? 'color-mix(in srgb, var(--primary) 15%, transparent)' : 'transparent',
+              background: isActive
+                ? 'color-mix(in srgb, var(--primary) 15%, transparent)'
+                : 'transparent',
               color: isActive ? 'var(--primary)' : undefined,
               border: 'none',
             })}

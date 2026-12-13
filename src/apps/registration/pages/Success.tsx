@@ -3,6 +3,7 @@ import { CheckCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useQAPanel } from '../../../qa/QAContext';
 import { useRegistration } from '../context/RegistrationContext';
+import { BackToHubLabel } from '../../../i18n/BackToHubLabel';
 
 export const Success = () => {
   const navigate = useNavigate();
@@ -27,30 +28,54 @@ URL: \`/registration/success\`
 *Evidence corner: the \`Registrations_Log\` below shows one row per Create Account click — cross-reference the Review step's double-submit bug (REG-26).*`);
 
     setDbTables({
-      Registrations_Log: registrations === 0
-        ? [{ note: 'No registrations recorded — did you deep-link here?' }]
-        : Array.from({ length: registrations }, (_, i) => ({
-            attempt: i + 1, email: reviewEmail || '(empty)', createdAt: new Date().toISOString(),
-          })),
+      Registrations_Log:
+        registrations === 0
+          ? [{ note: 'No registrations recorded — did you deep-link here?' }]
+          : Array.from({ length: registrations }, (_, i) => ({
+              attempt: i + 1,
+              email: reviewEmail || '(empty)',
+              createdAt: new Date().toISOString(),
+            })),
     });
     setApiEndpoints([]);
 
     setRemoteSolutions({ app: 'registration', bugIds: ['REG-27', 'REG-28', 'REG-29'] });
-  }, [registrations, reviewEmail, setRequirements, setDbTables, setApiEndpoints, setRemoteSolutions]);
+  }, [
+    registrations,
+    reviewEmail,
+    setRequirements,
+    setDbTables,
+    setApiEndpoints,
+    setRemoteSolutions,
+  ]);
 
   return (
     <div className="container animate-fade-in" style={{ textAlign: 'center', paddingTop: '5rem' }}>
-      <div style={{ background: 'rgba(16,185,129,0.1)', color: 'var(--success)', display: 'inline-flex', padding: '1.5rem', borderRadius: '50%', marginBottom: '2rem' }}>
+      <div
+        style={{
+          background: 'rgba(16,185,129,0.1)',
+          color: 'var(--success)',
+          display: 'inline-flex',
+          padding: '1.5rem',
+          borderRadius: '50%',
+          marginBottom: '2rem',
+        }}
+      >
         <CheckCircle size={64} />
       </div>
       {/* BUG REG-28: no aria-live / focus management */}
       <h1 style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>Account Created!</h1>
       {/* BUG REG-27: renders "Welcome, ." after a refresh wipes the context */}
-      <p style={{ color: 'var(--text-muted)', marginBottom: '0.5rem' }}>Welcome, <strong style={{ color: 'var(--text-main)' }}>{firstName}</strong>.</p>
-      <p style={{ color: 'var(--text-muted)', marginBottom: '2rem' }}>A verification email was sent to <strong style={{ color: 'var(--text-main)' }}>{reviewEmail}</strong>.</p>
+      <p style={{ color: 'var(--text-muted)', marginBottom: '0.5rem' }}>
+        Welcome, <strong style={{ color: 'var(--text-main)' }}>{firstName}</strong>.
+      </p>
+      <p style={{ color: 'var(--text-muted)', marginBottom: '2rem' }}>
+        A verification email was sent to{' '}
+        <strong style={{ color: 'var(--text-main)' }}>{reviewEmail}</strong>.
+      </p>
       {/* BUG REG-29: no link to /registration/verify */}
       <button type="button" className="btn btn-primary" onClick={() => navigate('/')}>
-        Back to Hub
+        <BackToHubLabel />
       </button>
     </div>
   );

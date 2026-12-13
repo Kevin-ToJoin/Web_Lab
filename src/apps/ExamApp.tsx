@@ -1,8 +1,17 @@
 import { useState, useEffect } from 'react';
-import { ArrowLeft, Clock, Flag, ChevronLeft, ChevronRight, Award, CheckCircle } from 'lucide-react';
+import {
+  ArrowLeft,
+  Clock,
+  Flag,
+  ChevronLeft,
+  ChevronRight,
+  Award,
+  CheckCircle,
+} from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { QALayout } from '../qa/QALayout';
 import { useQAPanel, type APIEndpoint } from '../qa/QAContext';
+import { BackToHubLabel } from '../i18n/BackToHubLabel';
 
 interface Question {
   id: string;
@@ -15,8 +24,8 @@ interface Question {
 }
 
 const EXAM_SECONDS = 120;
-const PASS_MARK = 70;        // percent needed to pass
-const NEGATIVE_MARK = 0.25;  // deducted per WRONG answer only
+const PASS_MARK = 70; // percent needed to pass
+const NEGATIVE_MARK = 0.25; // deducted per WRONG answer only
 
 const BASE_QUESTIONS: Question[] = [
   {
@@ -28,7 +37,12 @@ const BASE_QUESTIONS: Question[] = [
   {
     id: 'Q2',
     text: 'In testing, a "boundary value" analysis focuses on…',
-    options: ['random inputs', 'edges of input ranges', 'the middle of ranges', 'invalid encodings'],
+    options: [
+      'random inputs',
+      'edges of input ranges',
+      'the middle of ranges',
+      'invalid encodings',
+    ],
     correct: 1,
   },
   {
@@ -82,7 +96,7 @@ const ExamInner = () => {
     // BUG EXM-01 (L6 Timer): the interval keeps decrementing even after the
     // clock reaches zero (it never stops at 0), so the countdown runs negative.
     const id = setInterval(() => {
-      setTimeLeft(t => t - 1);
+      setTimeLeft((t) => t - 1);
     }, 1000);
     return () => clearInterval(id);
   }, [submitted]);
@@ -98,7 +112,7 @@ const ExamInner = () => {
   const selectAnswer = (optionIndex: number) => {
     // BUG EXM-12 (L5 Boundary): a new answer is accepted even at 0:00 (or below)
     // because there is no guard on timeLeft here. (Intended: reject when time <= 0.)
-    setAnswers(prev => ({ ...prev, [current]: optionIndex }));
+    setAnswers((prev) => ({ ...prev, [current]: optionIndex }));
   };
 
   const goNext = () => {
@@ -110,7 +124,7 @@ const ExamInner = () => {
       const target = current - 1;
       // BUG EXM-06 (L7 State): navigating back wipes the answer that was
       // previously selected for that earlier question.
-      setAnswers(prev => {
+      setAnswers((prev) => {
         const copy = { ...prev };
         delete copy[target];
         return copy;
@@ -121,7 +135,7 @@ const ExamInner = () => {
 
   const toggleFlag = () => {
     // Toggling OFF sets the value to `false` rather than removing the key.
-    setFlagged(prev => ({ ...prev, [current]: !prev[current] }));
+    setFlagged((prev) => ({ ...prev, [current]: !prev[current] }));
   };
 
   // ---- Grading --------------------------------------------------------------
@@ -232,7 +246,12 @@ questions, flag items for review, and submit for an automatically-graded score.
 14 bugs, difficulty levels 5-7 (timer, boundary value, logic, state, edge case, missing validation).`);
 
     setDbTables({
-      Questions: QUESTIONS.map((q, i) => ({ id: i + 1, code: q.id, correct: q.correct, partial: !!q.partial })),
+      Questions: QUESTIONS.map((q, i) => ({
+        id: i + 1,
+        code: q.id,
+        correct: q.correct,
+        partial: !!q.partial,
+      })),
       Attempts: [
         { id: 9001, candidate: 'a.tester', score: 68, percentage: 68, passed: false },
         { id: 9002, candidate: 'b.tester', score: 70, percentage: 70, passed: false },
@@ -248,7 +267,8 @@ questions, flag items for review, and submit for an automatically-graded score.
       {
         method: 'POST',
         path: '/api/grade',
-        description: 'Grades an attempt. (Reflects EXM-02: > cutoff, and EXM-03: blanks counted correct.)',
+        description:
+          'Grades an attempt. (Reflects EXM-02: > cutoff, and EXM-03: blanks counted correct.)',
         payloadTemplate: '{\n  "answers": [2, 1, null, 1, 1],\n  "correct": [2, 1, 2, 1, 1]\n}',
         handler: (requestBody: string) => {
           try {
@@ -289,7 +309,25 @@ questions, flag items for review, and submit for an automatically-graded score.
     ];
     setApiEndpoints(endpoints);
 
-    setRemoteSolutions({ app: 'exam', bugIds: ['EXM-01', 'EXM-02', 'EXM-03', 'EXM-04', 'EXM-05', 'EXM-06', 'EXM-07', 'EXM-08', 'EXM-09', 'EXM-10', 'EXM-11', 'EXM-12', 'EXM-13', 'EXM-14'] });
+    setRemoteSolutions({
+      app: 'exam',
+      bugIds: [
+        'EXM-01',
+        'EXM-02',
+        'EXM-03',
+        'EXM-04',
+        'EXM-05',
+        'EXM-06',
+        'EXM-07',
+        'EXM-08',
+        'EXM-09',
+        'EXM-10',
+        'EXM-11',
+        'EXM-12',
+        'EXM-13',
+        'EXM-14',
+      ],
+    });
   }, [setRequirements, setDbTables, setApiEndpoints, setRemoteSolutions]);
 
   const q = QUESTIONS[current];
@@ -297,26 +335,68 @@ questions, flag items for review, and submit for an automatically-graded score.
 
   return (
     <div className="container animate-fade-in" style={{ paddingBottom: '4rem' }}>
-      <button className="btn btn-secondary" onClick={() => navigate('/')} style={{ marginBottom: '2rem' }}>
-        <ArrowLeft size={18} /> Back to Hub
+      <button
+        className="btn btn-secondary"
+        onClick={() => navigate('/')}
+        style={{ marginBottom: '2rem' }}
+      >
+        <ArrowLeft size={18} /> <BackToHubLabel />
       </button>
 
-      <div style={{ marginBottom: '2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', flexWrap: 'wrap' }}>
+      <div
+        style={{
+          marginBottom: '2rem',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-start',
+          gap: '1rem',
+          flexWrap: 'wrap',
+        }}
+      >
         <div>
-          <h1 style={{ fontSize: '2.5rem', marginBottom: '0.5rem', color: 'var(--primary)' }}>CertifyHub</h1>
-          <p>Online certification exam: answer, flag, and submit for auto-grading. (Difficulty: Hard)</p>
+          <h1 style={{ fontSize: '2.5rem', marginBottom: '0.5rem', color: 'var(--primary)' }}>
+            CertifyHub
+          </h1>
+          <p>
+            Online certification exam: answer, flag, and submit for auto-grading. (Difficulty: Hard)
+          </p>
         </div>
-        <div className="glass-panel" style={{ padding: '0.75rem 1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+        <div
+          className="glass-panel"
+          style={{
+            padding: '0.75rem 1.25rem',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+          }}
+        >
           <Clock size={18} />
-          <span data-testid="exam-timer" style={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{mmss(timeLeft)}</span>
+          <span
+            data-testid="exam-timer"
+            style={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}
+          >
+            {mmss(timeLeft)}
+          </span>
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem' }}>
-
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
+          gap: '2rem',
+        }}
+      >
         {/* Question / answering */}
         <div className="glass-panel" style={{ padding: '2rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: '1rem',
+            }}
+          >
             <h2 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               Question {current + 1} / {QUESTIONS.length}
             </h2>
@@ -330,9 +410,18 @@ questions, flag items for review, and submit for an automatically-graded score.
             </button>
           </div>
 
-          <p style={{ marginBottom: '1.25rem', fontSize: '1.05rem' }} data-testid="question-text">{q.text}</p>
+          <p style={{ marginBottom: '1.25rem', fontSize: '1.05rem' }} data-testid="question-text">
+            {q.text}
+          </p>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', marginBottom: '1.5rem' }}>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '0.6rem',
+              marginBottom: '1.5rem',
+            }}
+          >
             {q.options.map((opt, i) => {
               const chosen = answers[current] === i;
               return (
@@ -356,10 +445,20 @@ questions, flag items for review, and submit for an automatically-graded score.
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <button className="btn btn-secondary" onClick={goPrev} disabled={current === 0} data-testid="prev-btn">
+            <button
+              className="btn btn-secondary"
+              onClick={goPrev}
+              disabled={current === 0}
+              data-testid="prev-btn"
+            >
               <ChevronLeft size={16} /> Prev
             </button>
-            <button className="btn btn-secondary" onClick={goNext} disabled={current === QUESTIONS.length - 1} data-testid="next-btn">
+            <button
+              className="btn btn-secondary"
+              onClick={goNext}
+              disabled={current === QUESTIONS.length - 1}
+              data-testid="next-btn"
+            >
               Next <ChevronRight size={16} />
             </button>
           </div>
@@ -367,7 +466,9 @@ questions, flag items for review, and submit for an automatically-graded score.
 
         {/* Submit / results */}
         <div className="glass-panel" style={{ padding: '2rem' }}>
-          <h2 style={{ marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <h2
+            style={{ marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}
+          >
             <Award size={20} /> Exam Summary
           </h2>
 
@@ -376,30 +477,77 @@ questions, flag items for review, and submit for an automatically-graded score.
           </p>
 
           {!submitted ? (
-            <button className="btn btn-primary" style={{ width: '100%' }} onClick={grade} data-testid="submit-exam">
+            <button
+              className="btn btn-primary"
+              style={{ width: '100%' }}
+              onClick={grade}
+              data-testid="submit-exam"
+            >
               Submit Exam
             </button>
           ) : (
-            <button className="btn btn-secondary" style={{ width: '100%' }} onClick={retake} data-testid="retake-exam">
+            <button
+              className="btn btn-secondary"
+              style={{ width: '100%' }}
+              onClick={retake}
+              data-testid="retake-exam"
+            >
               Retake Exam
             </button>
           )}
 
           {result && (
-            <div className="glass-panel" style={{ padding: '1.25rem', marginTop: '1.5rem', background: 'rgba(255,255,255,0.03)' }} data-testid="exam-result">
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}>
-                <span>Score</span><span data-testid="exam-score">{result.score} / {result.maxScore}</span>
+            <div
+              className="glass-panel"
+              style={{
+                padding: '1.25rem',
+                marginTop: '1.5rem',
+                background: 'rgba(255,255,255,0.03)',
+              }}
+              data-testid="exam-result"
+            >
+              <div
+                style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}
+              >
+                <span>Score</span>
+                <span data-testid="exam-score">
+                  {result.score} / {result.maxScore}
+                </span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}>
-                <span>Percentage</span><span data-testid="exam-percentage">{result.percentage}%</span>
+              <div
+                style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}
+              >
+                <span>Percentage</span>
+                <span data-testid="exam-percentage">{result.percentage}%</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}>
-                <span>Flagged for review</span><span data-testid="exam-flagged">{result.flaggedCount}</span>
+              <div
+                style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}
+              >
+                <span>Flagged for review</span>
+                <span data-testid="exam-flagged">{result.flaggedCount}</span>
               </div>
-              <hr style={{ border: 'none', borderTop: '1px solid var(--glass-border)', margin: '0.6rem 0' }} />
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: '1.2rem' }}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}><CheckCircle size={18} /> Verdict</span>
-                <span data-testid="exam-verdict" style={{ color: result.passed ? 'var(--success)' : 'var(--danger, #e05555)' }}>
+              <hr
+                style={{
+                  border: 'none',
+                  borderTop: '1px solid var(--glass-border)',
+                  margin: '0.6rem 0',
+                }}
+              />
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  fontWeight: 700,
+                  fontSize: '1.2rem',
+                }}
+              >
+                <span style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                  <CheckCircle size={18} /> Verdict
+                </span>
+                <span
+                  data-testid="exam-verdict"
+                  style={{ color: result.passed ? 'var(--success)' : 'var(--danger, #e05555)' }}
+                >
                   {result.passed ? 'PASS' : 'FAIL'}
                 </span>
               </div>

@@ -23,13 +23,11 @@ export const QALayout = ({
 }) => {
   return (
     <QAProvider>
-      <div style={{ display: 'flex', width: '100vw', height: '100vh', overflow: 'hidden', background: 'var(--bg-base)' }}>
-        <div style={{ flex: '7', overflowY: 'auto', position: 'relative' }}>
-          <div style={{ padding: '2rem' }}>
-            {children}
-          </div>
+      <div className="qa-layout">
+        <div className="qa-layout__app">
+          <div className="qa-layout__app-inner">{children}</div>
         </div>
-        <div style={{ flex: '3', minWidth: '400px', maxWidth: '500px', borderLeft: '1px solid var(--glass-border)', zIndex: 10 }}>
+        <div className="qa-layout__inspector">
           <QAInspectorPanel dockerLab={dockerLab} showDataTabs={showDataTabs} />
         </div>
       </div>

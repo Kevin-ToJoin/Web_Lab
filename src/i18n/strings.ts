@@ -93,7 +93,10 @@ export const strings: Record<string, { en: string; es: string }> = {
     en: 'Timer/auto-submit, pass-cutoff boundaries, scoring & negative marking.',
     es: 'Temporizador/auto-envío, notas de corte, puntaje y penalización.',
   },
-  'app.insurance.title': { en: 'Insurance Quote (SecureQuote)', es: 'Cotización de seguro (SecureQuote)' },
+  'app.insurance.title': {
+    en: 'Insurance Quote (SecureQuote)',
+    es: 'Cotización de seguro (SecureQuote)',
+  },
   'app.insurance.desc': {
     en: 'Multi-factor decision tables, premium multipliers & discount clamps.',
     es: 'Tablas de decisión multifactor, multiplicadores de prima y topes de descuento.',
@@ -124,7 +127,10 @@ export const strings: Record<string, { en: string; es: string }> = {
     en: 'No database tables loaded for this view.',
     es: 'No hay tablas de base de datos cargadas para esta vista.',
   },
-  'api.empty': { en: 'No API endpoints for this view.', es: 'No hay endpoints de API para esta vista.' },
+  'api.empty': {
+    en: 'No API endpoints for this view.',
+    es: 'No hay endpoints de API para esta vista.',
+  },
   'sol.empty': {
     en: 'No solutions defined for this page yet.',
     es: 'Aún no hay soluciones definidas para esta página.',
@@ -150,8 +156,8 @@ export const strings: Record<string, { en: string; es: string }> = {
   'lab.adminer': { en: 'Adminer (browse the database)', es: 'Adminer (explora la base de datos)' },
   'lab.download': { en: '⬇ Download docker-compose.yml', es: '⬇ Descargar docker-compose.yml' },
   'lab.footer': {
-    en: 'Save it into an empty folder, then run docker compose up there. File your findings with Report Bug, or reveal the tagged answers at',
-    es: 'Guárdalo en una carpeta vacía y ejecuta docker compose up ahí. Reporta tus hallazgos con Report Bug, o revela las respuestas etiquetadas en',
+    en: 'Save it into an empty folder, then run docker compose up there. File your findings with File Bug Report, or reveal the tagged answers at',
+    es: 'Guárdalo en una carpeta vacía y ejecuta docker compose up ahí. Reporta tus hallazgos con Reportar bug, o revela las respuestas etiquetadas en',
   },
 
   // ── Solutions lock ───────────────────────────────────────────────────────
@@ -163,4 +169,70 @@ export const strings: Record<string, { en: string; es: string }> = {
   'lock.placeholder': { en: 'Enter unlock code', es: 'Escribe el código' },
   'lock.button': { en: 'Unlock', es: 'Desbloquear' },
   'lock.wrong': { en: 'Incorrect code. Try again.', es: 'Código incorrecto. Inténtalo de nuevo.' },
+
+  // ── Shell (navigation, 404, Bug Reporter) ────────────────────────────────
+  'nav.backToHub': { en: 'Back to Hub', es: 'Volver al inicio' },
+  'nav.loading': { en: 'Loading…', es: 'Cargando…' },
+  'notFound.text': {
+    en: "Page not found. This URL doesn't exist in the lab.",
+    es: 'Página no encontrada. Esta URL no existe en el laboratorio.',
+  },
+  'report.button': { en: 'File Bug Report', es: 'Reportar bug' },
+  'report.buttonAria': { en: 'File a bug report', es: 'Reportar un bug' },
+  'report.title': { en: 'File a Bug Report', es: 'Reportar un bug' },
+  'report.closeAria': { en: 'Close bug report dialog', es: 'Cerrar el formulario del reporte' },
+  'report.filed': { en: 'Bug Report Filed!', es: '¡Reporte enviado!' },
+  'report.confirmed': { en: '✅ Real bug confirmed!', es: '✅ ¡Bug real confirmado!' },
+  'report.matchPre': {
+    en: 'Your report matches known bug',
+    es: 'Tu reporte coincide con el bug conocido',
+  },
+  'report.matchPost': { en: ". It's been added to your score.", es: '. Ya se sumó a tu puntaje.' },
+  'report.unmatched': {
+    en: "Report saved. Couldn't automatically match this to a known bug — your instructor can verify it manually.",
+    es: 'Reporte guardado. No se pudo relacionar automáticamente con un bug conocido; tu instructor puede verificarlo a mano.',
+  },
+  'report.done': { en: 'Done', es: 'Listo' },
+  'report.fieldTitle': { en: 'Bug Title', es: 'Título del bug' },
+  'report.fieldTitlePh': {
+    en: 'e.g. "Back button navigates to invalid URL"',
+    es: 'p. ej. "El botón Atrás lleva a una URL inválida"',
+  },
+  'report.fieldSeverity': { en: 'Severity', es: 'Severidad' },
+  'report.fieldSteps': { en: 'Steps to Reproduce', es: 'Pasos para reproducir' },
+  'report.fieldStepsPh': {
+    en: '1. Navigate to...\n2. Click...\n3. Observe...',
+    es: '1. Ve a...\n2. Haz clic en...\n3. Observa...',
+  },
+  'report.fieldExpected': { en: 'Expected Result', es: 'Resultado esperado' },
+  'report.fieldExpectedPh': {
+    en: 'What should happen according to the requirements?',
+    es: '¿Qué debería pasar según los requisitos?',
+  },
+  'report.fieldActual': { en: 'Actual Result', es: 'Resultado real' },
+  'report.fieldActualPh': { en: 'What actually happened?', es: '¿Qué pasó en realidad?' },
+  'report.errTitle': { en: 'Title is required.', es: 'El título es obligatorio.' },
+  'report.errSteps': { en: 'Steps are required.', es: 'Los pasos son obligatorios.' },
+  'report.errExpected': {
+    en: 'Expected result is required.',
+    es: 'El resultado esperado es obligatorio.',
+  },
+  'report.errActual': { en: 'Actual result is required.', es: 'El resultado real es obligatorio.' },
+  'report.submit': { en: 'Submit Bug Report', es: 'Enviar reporte' },
+  'reports.title': { en: 'My Bug Reports', es: 'Mis reportes de bugs' },
+  'reports.totalVerified': { en: 'Total verified:', es: 'Total verificados:' },
+  'reports.knownBugs': { en: 'known bugs', es: 'bugs conocidos' },
+  'reports.closeAria': { en: 'Close panel', es: 'Cerrar panel' },
+  'reports.bugsFound': { en: 'bugs found', es: 'bugs encontrados' },
+  'reports.empty': { en: 'No bug reports yet.', es: 'Todavía no hay reportes.' },
+  'reports.emptyHint': {
+    en: 'Open an app and click "File Bug Report" to start.',
+    es: 'Abre una app y haz clic en "Reportar bug" para empezar.',
+  },
+  'reports.matched': {
+    en: 'Matched {id} — Level {level} · {technique}',
+    es: 'Coincide con {id} — Nivel {level} · {technique}',
+  },
+  'reports.unverified': { en: 'Unverified report', es: 'Reporte sin verificar' },
+  'reports.clear': { en: 'Clear All Reports', es: 'Borrar todos los reportes' },
 };
