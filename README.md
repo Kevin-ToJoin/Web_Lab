@@ -118,12 +118,12 @@ publishes the image to GitHub Container Registry on every push to `main`.
 
 | App                               | Route           | Difficulty | Bug Levels | Bug Count | Focus / Techniques                                                                     |
 | --------------------------------- | --------------- | ---------- | ---------- | :-------: | -------------------------------------------------------------------------------------- |
-| **Product Catalog**               | `/catalog`      | Easy       | 1–10       |  **30**   | UI observation, broken links, disabled elements, data integrity — full multi-page flow |
-| **Registration Portal**           | `/registration` | Medium     | 3–6        |  **14**   | Multi-step form, state management bugs                                                 |
-| **E-commerce Store**              | `/ecommerce`    | Medium     | 3–5        |  **14**   | Boundary value analysis, equivalence partitioning, stale state in cart & checkout      |
-| **Bank Core System**              | `/bank`         | Hard       | 6–8        |  **14**   | State transitions, session management, async submission/race conditions                |
-| **Patient Portal** (Healthcare)   | `/healthcare`   | Expert     | 8–9        |  **14**   | Decision-table logic, complex date validation, unreachable branches                    |
-| **Trading Dashboard**             | `/trading`      | Impossible | 10         |  **14**   | Race conditions, floating-point cascades, timezone offset bugs                         |
+| **Product Catalog**               | `/catalog`      | Easy       | 1–9        |  **27**   | UI observation, broken links, disabled elements, data integrity — full multi-page flow |
+| **Registration Portal**           | `/registration` | Medium     | 2–6        |  **34**   | Multi-step form, state management bugs                                                 |
+| **E-commerce Store**              | `/ecommerce`    | Medium     | 1–9        |  **64**   | Boundary value analysis, equivalence partitioning, stale state in cart & checkout      |
+| **Bank Core System**              | `/bank`         | Hard       | 2–8        |  **31**   | State transitions, session management, async submission/race conditions                |
+| **Patient Portal** (Healthcare)   | `/healthcare`   | Expert     | 2–9        |  **23**   | Decision-table logic, complex date validation, unreachable branches                    |
+| **Trading Dashboard**             | `/trading`      | Impossible | 2–10       |  **27**   | Race conditions, floating-point cascades, timezone offset bugs                         |
 | **Hotel Booking** (StayEasy)      | `/hotel`        | Medium     | 3–6        |  **14**   | Date-range logic, occupancy boundaries, pricing math, overbooking, timezone            |
 | **Food Delivery** (QuickBite)     | `/delivery`     | Medium     | 3–5        |  **14**   | Delivery zones, time windows, order minimums, promo stacking, tip math                 |
 | **Online Exam** (CertifyHub)      | `/exam`         | Hard       | 5–7        |  **14**   | Countdown timer/auto-submit, pass-cutoff boundaries, scoring, negative marking         |
@@ -131,11 +131,10 @@ publishes the image to GitHub Container Registry on every push to `main`.
 | **Account Security** (VaultAuth)  | `/auth`         | Expert     | 6–9        |  **14**   | Password strength, token expiry, rate-limit lockout, sessions, 2FA, user enumeration   |
 | **Mobile Wallet** (MobiTap)       | `/mobile`       | Medium     | 3–5        |  **14**   | Mobile UX: touch targets, viewport overflow, input types, gestures, a11y, safe areas   |
 
-> The hub page (`/`) lists every app with its difficulty badge and level range. The cards above
-> match the difficulty labels shown in-app. Note that the on-hub "Levels 1–2" copy for Product
-> Catalog reflects its starting levels; its bug registry actually spans Levels 1–10.
+> The hub page (`/`) lists every app with its difficulty badge and level range. The level range
+> on each hub card is computed from the bug registry, so it always matches the table above.
 
-Several apps have had their bug catalogues expanded well beyond the counts shown above, so the
+Bug counts and levels above reflect the registry in December 2026 (290 bugs in total). The
 **authoritative total is `TOTAL_BUGS`** exported from `src/data/knownBugs.ts` (aggregated from the
 modular per-app files in `src/data/bugs/`). The `knownBugs` registry test derives its per-app
 coverage from that registry, so it never goes stale as catalogues grow.
@@ -145,14 +144,18 @@ coverage from that registry, so it never goes stale as catalogues grow.
 ## The QA Inspector
 
 Apps render in a split-screen `QALayout` — the application on the left (~70%) and the **QA
-Inspector** panel on the right (~30%). The inspector has four tabs:
+Inspector** panel on the right (~30%). On narrow screens (900px or less) the inspector stacks
+below the app instead. The inspector shows these tabs:
 
 - **Reqs** — Markdown requirements and acceptance criteria for the current view, rendered by a
   lightweight built-in Markdown renderer (headings, bold, inline code, lists, code blocks).
 - **DB** — A read-only table viewer that pretty-prints the underlying database tables as JSON.
   Use it to compare what the UI shows against what the data actually contains — key for data
-  integrity bugs.
-- **API** — A **functional** API tester. Endpoints are listed with their method and path;
+  integrity bugs. It appears whenever the current page supplies tables.
+- **API Lab** — How to run the app's real API, database and network layer locally with Docker
+  (`dockerLab` prop), including the `docker-compose.yml` download.
+- **API** — A **functional** in-browser API tester, shown only when a layout passes
+  `showDataTabs` (every app currently uses the Docker **API Lab** instead). Endpoints are listed with their method and path;
   clicking **Send** executes the endpoint's real handler against the (editable) request body
   and renders a **live** response with an HTTP status line and pretty-printed JSON. Endpoints
   backed by a real handler show a green **LIVE** badge. (A few legacy catalog endpoints still
@@ -168,7 +171,7 @@ tables, API endpoints, and solutions into the inspector.
 
 ## The Bug Reporter
 
-A floating **Report Bug** button appears on every app. It opens a modal form with:
+A floating **File Bug Report** button appears on every app. It opens a modal form with:
 
 - **Bug Title** (required)
 - **Severity** — Critical / High / Medium / Low
@@ -191,11 +194,12 @@ in `BugReporterContext` (`useBugReporter`), provided at the app root.
 ## Architecture
 
 - **Shared QA module** — `src/qa/` houses the reusable inspector: `QAContext` (state +
-  `REVEAL` gate), `QAInspectorPanel` (the 4-tab UI + Markdown renderer + live API tester), and
+  `REVEAL` gate), `QAInspectorPanel` (the tabbed UI + Markdown renderer, with tables, + live API tester), and
   `QALayout` (the split-screen wrapper for the standalone apps).
 - **Modular bug registry** — each app's known bugs live in their own file under
-  `src/data/bugs/` (`catalog.ts`, `registration.ts`, `ecommerce.ts`, `bank.ts`,
-  `healthcare.ts`, `trading.ts`), aggregated by `src/data/knownBugs.ts`.
+  `src/data/bugs/` (one file per app, 12 in total: `catalog.ts`, `registration.ts`,
+  `ecommerce.ts`, `bank.ts`, `healthcare.ts`, `trading.ts`, `hotel.ts`, `delivery.ts`, `exam.ts`,
+  `insurance.ts`, `auth.ts`, `mobile.ts`), aggregated by `src/data/knownBugs.ts`.
 - **Routing** — `react-router-dom` v7. `App.tsx` defines the hub (`/`), one route per app, and
   a `*` 404 fallback. Each app is wrapped in an `ErrorBoundary`.
 - **State** — React Context API: `BugReporterProvider` wraps the whole app; `QAProvider` wraps
@@ -216,7 +220,7 @@ Web_Lab/
     ├── App.tsx                       # Router + hub page + global Bug Reporter mount
     ├── index.css                     # Global styles (glassmorphism design system)
     ├── apps/
-    │   ├── catalog-v02/              # Product Catalog (multi-page, Levels 1–10)
+    │   ├── catalog-v02/              # Product Catalog (multi-page, Levels 1–9)
     │   ├── EcommerceApp.tsx          # E-commerce Store
     │   ├── RegistrationApp.tsx       # Registration Portal
     │   ├── BankApp.tsx               # Bank Core System
@@ -224,7 +228,7 @@ Web_Lab/
     │   └── TradingApp.tsx            # Trading Dashboard
     ├── qa/                           # Shared QA Inspector module
     │   ├── QAContext.tsx             # Inspector state + REVEAL unlock gate
-    │   ├── QAInspectorPanel.tsx      # 4-tab UI: Reqs / DB / API / Solutions
+    │   ├── QAInspectorPanel.tsx      # Tabs: Reqs / DB / API Lab / Solutions
     │   └── QALayout.tsx              # Split-screen app + inspector layout
     ├── context/
     │   └── BugReporterContext.tsx    # Reports, localStorage persistence, fuzzy scoring
@@ -263,7 +267,7 @@ No external APIs — everything runs locally against mock data and in-app handle
 2. Read the **Reqs** tab in the QA Inspector to learn the acceptance criteria for each view.
 3. Test the UI against those requirements. Use the **DB** tab to verify data integrity and the
    **API** tab to probe endpoints with live requests.
-4. When you find a defect, click **Report Bug** and file a complete report: title, severity,
+4. When you find a defect, click **File Bug Report** and file a complete report: title, severity,
    steps to reproduce, expected vs. actual result.
 5. Check your **per-app score** — the Bug Reporter fuzzy-matches your report titles against the
    known-bug registry, so descriptive titles score better.
