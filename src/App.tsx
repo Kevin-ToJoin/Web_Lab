@@ -1,6 +1,6 @@
 
 import { lazy, Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route, useNavigate, Link } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import { Bug, ShoppingCart, Landmark, Activity, LineChart, ChevronRight, Home, UserPlus, BedDouble, Utensils, GraduationCap, ShieldCheck, KeyRound, Smartphone } from 'lucide-react';
 import './index.css';
 // Each app is code-split into its own lazy chunk to keep the initial bundle small.
@@ -27,19 +27,24 @@ import { LanguageToggle } from './i18n/LanguageToggle';
 
 // --- Main Menu ---
 const MainMenu = () => {
-  const navigate = useNavigate();
   const { t } = useI18n();
 
   const bugCountFor = (id: string) => knownBugs.filter(b => b.appId === id).length;
-  // "Levels 1–2" / "Level 10" → localized ("Niveles 1–2" / "Nivel 10").
-  const localizeLevel = (level: string) => level.replace('Levels', t('hub.levels')).replace('Level', t('hub.level'));
+  // The level range comes from the registry, like the bug count, so the badge
+  // can't drift from the catalogue as bugs are added ("Levels 1–9" / "Level 10").
+  const levelLabelFor = (id: string) => {
+    const levels = knownBugs.filter(b => b.appId === id).map(b => b.level);
+    if (levels.length === 0) return '';
+    const min = Math.min(...levels);
+    const max = Math.max(...levels);
+    return min === max ? `${t('hub.level')} ${min}` : `${t('hub.levels')} ${min}–${max}`;
+  };
 
   const apps = [
     {
       id: 'catalog',
       title: 'Product Catalog',
       description: 'Basic observation & UI bugs. Great starting point for beginners.',
-      level: 'Levels 1–2',
       difficulty: 'Easy',
       difficultyColor: 'var(--success)',
       icon: <Bug size={24} className="app-icon" style={{ color: 'var(--success)' }}/>,
@@ -49,7 +54,6 @@ const MainMenu = () => {
       id: 'ecommerce',
       title: 'E-commerce Store',
       description: 'Boundary value & equivalence partitioning bugs in cart and checkout.',
-      level: 'Levels 3–5',
       difficulty: 'Medium',
       difficultyColor: 'var(--primary)',
       icon: <ShoppingCart size={24} className="app-icon" style={{ color: 'var(--primary)' }}/>,
@@ -59,7 +63,6 @@ const MainMenu = () => {
       id: 'registration',
       title: 'Registration Portal',
       description: 'Multi-step form with state bugs',
-      level: 'Levels 3–6',
       difficulty: 'Medium',
       difficultyColor: 'var(--primary)',
       icon: <UserPlus size={24} className="app-icon" style={{ color: 'var(--primary)' }}/>,
@@ -69,7 +72,6 @@ const MainMenu = () => {
       id: 'bank',
       title: 'Bank Core System',
       description: 'State transitions, session management & async submission bugs.',
-      level: 'Levels 6–8',
       difficulty: 'Hard',
       difficultyColor: '#eab308',
       icon: <Landmark size={24} className="app-icon" style={{ color: '#eab308' }}/>,
@@ -79,7 +81,6 @@ const MainMenu = () => {
       id: 'healthcare',
       title: 'Patient Portal',
       description: 'Decision table logic, complex date validation & unreachable branches.',
-      level: 'Levels 8–9',
       difficulty: 'Expert',
       difficultyColor: 'var(--secondary)',
       icon: <Activity size={24} className="app-icon" style={{ color: 'var(--secondary)' }}/>,
@@ -89,7 +90,6 @@ const MainMenu = () => {
       id: 'trading',
       title: 'Trading Dashboard',
       description: 'Race conditions, floating-point cascades & timezone offset bugs.',
-      level: 'Level 10',
       difficulty: 'Impossible',
       difficultyColor: 'var(--danger)',
       icon: <LineChart size={24} className="app-icon" style={{ color: 'var(--danger)' }}/>,
@@ -99,7 +99,6 @@ const MainMenu = () => {
       id: 'hotel',
       title: 'Hotel Booking (StayEasy)',
       description: 'Date-range logic, occupancy limits, pricing math & overbooking.',
-      level: 'Levels 3–6',
       difficulty: 'Medium',
       difficultyColor: 'var(--primary)',
       icon: <BedDouble size={24} className="app-icon" style={{ color: 'var(--primary)' }}/>,
@@ -109,7 +108,6 @@ const MainMenu = () => {
       id: 'delivery',
       title: 'Food Delivery (QuickBite)',
       description: 'Delivery zones, time windows, order minimums, promo stacking & tip math.',
-      level: 'Levels 3–5',
       difficulty: 'Medium',
       difficultyColor: 'var(--primary)',
       icon: <Utensils size={24} className="app-icon" style={{ color: 'var(--primary)' }}/>,
@@ -119,7 +117,6 @@ const MainMenu = () => {
       id: 'exam',
       title: 'Online Exam (CertifyHub)',
       description: 'Timer/auto-submit, pass-cutoff boundaries, scoring & negative marking.',
-      level: 'Levels 5–7',
       difficulty: 'Hard',
       difficultyColor: '#eab308',
       icon: <GraduationCap size={24} className="app-icon" style={{ color: '#eab308' }}/>,
@@ -129,7 +126,6 @@ const MainMenu = () => {
       id: 'insurance',
       title: 'Insurance Quote (SecureQuote)',
       description: 'Multi-factor decision tables, premium multipliers & discount clamps.',
-      level: 'Levels 7–9',
       difficulty: 'Expert',
       difficultyColor: 'var(--secondary)',
       icon: <ShieldCheck size={24} className="app-icon" style={{ color: 'var(--secondary)' }}/>,
@@ -139,7 +135,6 @@ const MainMenu = () => {
       id: 'auth',
       title: 'Account Security (VaultAuth)',
       description: 'Password strength, token expiry, rate-limit lockout, sessions & 2FA.',
-      level: 'Levels 6–9',
       difficulty: 'Expert',
       difficultyColor: 'var(--secondary)',
       icon: <KeyRound size={24} className="app-icon" style={{ color: 'var(--secondary)' }}/>,
@@ -149,7 +144,6 @@ const MainMenu = () => {
       id: 'mobile',
       title: 'Mobile Wallet (MobiTap)',
       description: 'Mobile UX bugs: touch targets, viewport overflow, input types, gestures & a11y.',
-      level: 'Levels 3–5',
       difficulty: 'Medium',
       difficultyColor: 'var(--primary)',
       icon: <Smartphone size={24} className="app-icon" style={{ color: 'var(--primary)' }}/>,
@@ -200,18 +194,19 @@ const MainMenu = () => {
 
       <div className="grid-cards">
         {apps.map((app, index) => (
-          <div
+          <Link
             key={app.id}
+            to={app.path}
             className="glass-panel app-card"
             style={{
               padding: '2rem',
               display: 'flex',
               flexDirection: 'column',
               gap: '1rem',
-              cursor: 'pointer',
+              color: 'inherit',
+              textDecoration: 'none',
               animationDelay: `${index * 0.1}s`
             }}
-            onClick={() => navigate(app.path)}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               {app.icon}
@@ -228,7 +223,7 @@ const MainMenu = () => {
                   {t(`diff.${app.difficulty}`)}
                 </span>
                 <span style={{ fontSize: '0.8rem', color: 'var(--text-disabled)', padding: '0.2rem 0.6rem', background: 'rgba(255,255,255,0.06)', borderRadius: 'var(--radius-full)' }}>
-                  {localizeLevel(app.level)}
+                  {levelLabelFor(app.id)}
                 </span>
               </div>
             </div>
@@ -242,7 +237,7 @@ const MainMenu = () => {
                 {t('hub.bugs', { n: bugCountFor(app.id) })}
               </span>
             </div>
-          </div>
+          </Link>
         ))}
       </div>
 
@@ -250,12 +245,16 @@ const MainMenu = () => {
         .app-card {
           transition: transform var(--transition-normal), box-shadow var(--transition-normal), border-color var(--transition-normal);
         }
-        .app-card:hover {
+        .app-card:focus-visible {
+          outline: 2px solid var(--primary);
+          outline-offset: 3px;
+        }
+        .app-card:hover, .app-card:focus-visible {
           transform: translateY(-5px);
           box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.5);
           border-color: var(--primary);
         }
-        .app-card:hover .app-icon {
+        .app-card:hover .app-icon, .app-card:focus-visible .app-icon {
           transform: scale(1.1);
         }
         .app-icon {
