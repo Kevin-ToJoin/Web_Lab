@@ -4,7 +4,6 @@ import { QAInspectorPanel } from '../components/QAInspectorPanel';
 export const CatalogV02Layout = () => {
   return (
     <div className="qa-layout">
-      
       {/* Left Side: The App (70%) */}
       <div className="qa-layout__app">
         <div className="qa-layout__app-inner">
@@ -28,7 +27,6 @@ export const CatalogV02Layout = () => {
           }}
         />
       </div>
-
     </div>
   );
 };

@@ -20,8 +20,8 @@ interface Booking {
 
 const ROOM_TYPES: RoomType[] = [
   { id: 'standard', name: 'Standard Room', nightly: 120, maxGuests: 2 },
-  { id: 'deluxe',   name: 'Deluxe Room',   nightly: 190, maxGuests: 3 },
-  { id: 'suite',    name: 'Executive Suite', nightly: 320, maxGuests: 4 },
+  { id: 'deluxe', name: 'Deluxe Room', nightly: 190, maxGuests: 3 },
+  { id: 'suite', name: 'Executive Suite', nightly: 320, maxGuests: 4 },
 ];
 
 const RESORT_FEE_PER_NIGHT = 25;
@@ -57,7 +57,7 @@ const HotelInner = () => {
   ]);
   const [bookingStatus, setBookingStatus] = useState('');
 
-  const roomType = ROOM_TYPES.find(r => r.id === roomTypeId) ?? ROOM_TYPES[0];
+  const roomType = ROOM_TYPES.find((r) => r.id === roomTypeId) ?? ROOM_TYPES[0];
 
   const isWeekend = (iso: string) => {
     // BUG HOT-09 (L6 Timezone): new Date("YYYY-MM-DD") is parsed as UTC midnight,
@@ -134,8 +134,8 @@ const HotelInner = () => {
     // remainder) because the same 0.10 factor is subtracted in two places.
     let discount = 0;
     if (loyalty) {
-      discount = preDiscount * 0.10;
-      discount += (preDiscount - discount) * 0.10;
+      discount = preDiscount * 0.1;
+      discount += (preDiscount - discount) * 0.1;
     }
 
     const total = preDiscount - discount;
@@ -147,7 +147,9 @@ const HotelInner = () => {
       discount: Math.round(discount * 100) / 100,
       total: Math.round(total * 100) / 100,
     });
-    setStatus(`Quote ready for ${roomType.name} — ${nights} night(s), ${guestCount} guest(s), ${roomCount} room(s).`);
+    setStatus(
+      `Quote ready for ${roomType.name} — ${nights} night(s), ${guestCount} guest(s), ${roomCount} room(s).`,
+    );
   };
 
   const datesOverlap = (aIn: string, aOut: string, bIn: string, bOut: string) =>
@@ -161,11 +163,11 @@ const HotelInner = () => {
     // BUG HOT-05 (L5 Logic): overbooking — no check for an overlapping reservation on
     // the same room, so the room can be double-booked for the same nights.
     const conflict = bookings.find(
-      b => b.roomId === roomTypeId && datesOverlap(checkIn, checkOut, b.checkIn, b.checkOut),
+      (b) => b.roomId === roomTypeId && datesOverlap(checkIn, checkOut, b.checkIn, b.checkOut),
     );
     void conflict; // intentionally ignored (the bug)
 
-    setBookings(prev => [...prev, { roomId: roomTypeId, checkIn, checkOut }]);
+    setBookings((prev) => [...prev, { roomId: roomTypeId, checkIn, checkOut }]);
     setBookingStatus(`Booked ${roomType.name} for ${checkIn} → ${checkOut}.`);
   };
 
@@ -192,10 +194,30 @@ Guests search availability, price a stay, and confirm a reservation.
 14 bugs, difficulty levels 3-6 (date validation, boundary value, logic, timezone, missing validation).`);
 
     setDbTables({
-      Rooms: ROOM_TYPES.map((r, i) => ({ id: i + 1, code: r.id, name: r.name, nightly: r.nightly, maxGuests: r.maxGuests })),
+      Rooms: ROOM_TYPES.map((r, i) => ({
+        id: i + 1,
+        code: r.id,
+        name: r.name,
+        nightly: r.nightly,
+        maxGuests: r.maxGuests,
+      })),
       Reservations: [
-        { id: 5001, room: 'standard', checkIn: '2026-08-10', checkOut: '2026-08-14', guests: 2, status: 'confirmed' },
-        { id: 5002, room: 'suite',    checkIn: '2026-09-01', checkOut: '2026-09-03', guests: 4, status: 'confirmed' },
+        {
+          id: 5001,
+          room: 'standard',
+          checkIn: '2026-08-10',
+          checkOut: '2026-08-14',
+          guests: 2,
+          status: 'confirmed',
+        },
+        {
+          id: 5002,
+          room: 'suite',
+          checkIn: '2026-09-01',
+          checkOut: '2026-09-03',
+          guests: 4,
+          status: 'confirmed',
+        },
       ],
       Fees: [
         { id: 1, label: 'Resort fee (per night, per room)', amount: RESORT_FEE_PER_NIGHT },
@@ -207,12 +229,14 @@ Guests search availability, price a stay, and confirm a reservation.
       {
         method: 'POST',
         path: '/api/quote',
-        description: 'Prices a stay. (Reflects HOT-03: inclusive night count, and HOT-06: ignores room count.)',
-        payloadTemplate: '{\n  "roomType": "standard",\n  "checkIn": "2026-08-10",\n  "checkOut": "2026-08-12",\n  "rooms": 2\n}',
+        description:
+          'Prices a stay. (Reflects HOT-03: inclusive night count, and HOT-06: ignores room count.)',
+        payloadTemplate:
+          '{\n  "roomType": "standard",\n  "checkIn": "2026-08-10",\n  "checkOut": "2026-08-12",\n  "rooms": 2\n}',
         handler: (requestBody: string) => {
           try {
             const { roomType: rt, checkIn: ci, checkOut: co } = JSON.parse(requestBody || '{}');
-            const room = ROOM_TYPES.find(r => r.id === rt) ?? ROOM_TYPES[0];
+            const room = ROOM_TYPES.find((r) => r.id === rt) ?? ROOM_TYPES[0];
             const ms = 1000 * 60 * 60 * 24;
             // BUG HOT-03: inclusive +1. BUG HOT-06: room count ignored.
             const nights = Math.round((new Date(co).getTime() - new Date(ci).getTime()) / ms) + 1;
@@ -226,8 +250,10 @@ Guests search availability, price a stay, and confirm a reservation.
       {
         method: 'POST',
         path: '/api/reservations',
-        description: 'Confirms a reservation. (Reflects HOT-05: no overlap check, and HOT-02: past dates accepted.)',
-        payloadTemplate: '{\n  "roomType": "standard",\n  "checkIn": "2026-08-11",\n  "checkOut": "2026-08-13"\n}',
+        description:
+          'Confirms a reservation. (Reflects HOT-05: no overlap check, and HOT-02: past dates accepted.)',
+        payloadTemplate:
+          '{\n  "roomType": "standard",\n  "checkIn": "2026-08-11",\n  "checkOut": "2026-08-13"\n}',
         handler: (requestBody: string) => {
           try {
             const { roomType: rt, checkIn: ci, checkOut: co } = JSON.parse(requestBody || '{}');
@@ -241,71 +267,173 @@ Guests search availability, price a stay, and confirm a reservation.
     ];
     setApiEndpoints(endpoints);
 
-    setRemoteSolutions({ app: 'hotel', bugIds: ['HOT-01', 'HOT-02', 'HOT-03', 'HOT-04', 'HOT-05', 'HOT-06', 'HOT-07', 'HOT-08', 'HOT-09', 'HOT-10', 'HOT-11', 'HOT-12', 'HOT-13', 'HOT-14'] });
+    setRemoteSolutions({
+      app: 'hotel',
+      bugIds: [
+        'HOT-01',
+        'HOT-02',
+        'HOT-03',
+        'HOT-04',
+        'HOT-05',
+        'HOT-06',
+        'HOT-07',
+        'HOT-08',
+        'HOT-09',
+        'HOT-10',
+        'HOT-11',
+        'HOT-12',
+        'HOT-13',
+        'HOT-14',
+      ],
+    });
   }, [setRequirements, setDbTables, setApiEndpoints, setRemoteSolutions]);
 
   const inputStyle = { marginBottom: '1rem' };
 
   return (
     <div className="container animate-fade-in" style={{ paddingBottom: '4rem' }}>
-      <button className="btn btn-secondary" onClick={() => navigate('/')} style={{ marginBottom: '2rem' }}>
+      <button
+        className="btn btn-secondary"
+        onClick={() => navigate('/')}
+        style={{ marginBottom: '2rem' }}
+      >
         <ArrowLeft size={18} /> <BackToHubLabel />
       </button>
 
-      <div style={{ marginBottom: '2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', flexWrap: 'wrap' }}>
+      <div
+        style={{
+          marginBottom: '2rem',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-start',
+          gap: '1rem',
+          flexWrap: 'wrap',
+        }}
+      >
         <div>
-          <h1 style={{ fontSize: '2.5rem', marginBottom: '0.5rem', color: 'var(--primary)' }}>StayEasy</h1>
+          <h1 style={{ fontSize: '2.5rem', marginBottom: '0.5rem', color: 'var(--primary)' }}>
+            StayEasy
+          </h1>
           <p>Hotel booking engine: search, price, and reserve a stay. (Difficulty: Medium)</p>
         </div>
         {/* BUG HOT-12: this button has no onClick handler. */}
         <button className="btn btn-secondary">Modify Search</button>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '2rem' }}>
-
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
+          gap: '2rem',
+        }}
+      >
         {/* Search / quote form */}
         <div className="glass-panel" style={{ padding: '2rem' }}>
-          <h2 style={{ marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <h2
+            style={{ marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}
+          >
             <CalendarRange size={20} /> Search &amp; Price a Stay
           </h2>
 
           <div className="input-group" style={inputStyle}>
-            <label className="input-label" htmlFor="room-type">Room Type</label>
-            <select id="room-type" className="input-field" value={roomTypeId} onChange={e => setRoomTypeId(e.target.value)}>
-              {ROOM_TYPES.map(r => (
-                <option key={r.id} value={r.id}>{r.name} — ${r.nightly}/night (max {r.maxGuests})</option>
+            <label className="input-label" htmlFor="room-type">
+              Room Type
+            </label>
+            <select
+              id="room-type"
+              className="input-field"
+              value={roomTypeId}
+              onChange={(e) => setRoomTypeId(e.target.value)}
+            >
+              {ROOM_TYPES.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name} — ${r.nightly}/night (max {r.maxGuests})
+                </option>
               ))}
             </select>
           </div>
 
           <div style={{ display: 'flex', gap: '1rem' }}>
             <div className="input-group" style={{ ...inputStyle, flex: 1 }}>
-              <label className="input-label" htmlFor="check-in">Check-in</label>
-              <input id="check-in" type="date" className="input-field" value={checkIn} onChange={e => setCheckIn(e.target.value)} />
+              <label className="input-label" htmlFor="check-in">
+                Check-in
+              </label>
+              <input
+                id="check-in"
+                type="date"
+                className="input-field"
+                value={checkIn}
+                onChange={(e) => setCheckIn(e.target.value)}
+              />
             </div>
             <div className="input-group" style={{ ...inputStyle, flex: 1 }}>
-              <label className="input-label" htmlFor="check-out">Check-out</label>
-              <input id="check-out" type="date" className="input-field" value={checkOut} onChange={e => setCheckOut(e.target.value)} />
+              <label className="input-label" htmlFor="check-out">
+                Check-out
+              </label>
+              <input
+                id="check-out"
+                type="date"
+                className="input-field"
+                value={checkOut}
+                onChange={(e) => setCheckOut(e.target.value)}
+              />
             </div>
           </div>
 
           <div style={{ display: 'flex', gap: '1rem' }}>
             <div className="input-group" style={{ ...inputStyle, flex: 1 }}>
-              <label className="input-label" htmlFor="guests">Guests</label>
-              <input id="guests" type="number" className="input-field" value={guests} onChange={e => setGuests(e.target.value)} />
+              <label className="input-label" htmlFor="guests">
+                Guests
+              </label>
+              <input
+                id="guests"
+                type="number"
+                className="input-field"
+                value={guests}
+                onChange={(e) => setGuests(e.target.value)}
+              />
             </div>
             <div className="input-group" style={{ ...inputStyle, flex: 1 }}>
-              <label className="input-label" htmlFor="rooms">Rooms</label>
-              <input id="rooms" type="number" className="input-field" value={rooms} onChange={e => setRooms(e.target.value)} />
+              <label className="input-label" htmlFor="rooms">
+                Rooms
+              </label>
+              <input
+                id="rooms"
+                type="number"
+                className="input-field"
+                value={rooms}
+                onChange={(e) => setRooms(e.target.value)}
+              />
             </div>
             <div className="input-group" style={{ ...inputStyle, flex: 1 }}>
-              <label className="input-label" htmlFor="child-age">Child age</label>
-              <input id="child-age" type="number" className="input-field" value={childAge} onChange={e => setChildAge(e.target.value)} placeholder="opt." />
+              <label className="input-label" htmlFor="child-age">
+                Child age
+              </label>
+              <input
+                id="child-age"
+                type="number"
+                className="input-field"
+                value={childAge}
+                onChange={(e) => setChildAge(e.target.value)}
+                placeholder="opt."
+              />
             </div>
           </div>
 
-          <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem', cursor: 'pointer' }}>
-            <input type="checkbox" checked={loyalty} onChange={e => setLoyalty(e.target.checked)} />
+          <label
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+              marginBottom: '1rem',
+              cursor: 'pointer',
+            }}
+          >
+            <input
+              type="checkbox"
+              checked={loyalty}
+              onChange={(e) => setLoyalty(e.target.checked)}
+            />
             <Tag size={16} /> Apply loyalty discount (10%)
           </label>
 
@@ -316,37 +444,115 @@ Guests search availability, price a stay, and confirm a reservation.
           {status && <p style={{ marginTop: '1rem', color: 'var(--text-muted)' }}>{status}</p>}
 
           {quote && (
-            <div className="glass-panel" style={{ padding: '1.25rem', marginTop: '1.5rem', background: 'rgba(255,255,255,0.03)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}><span>Nights</span><span>{quote.nights}</span></div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}><span>Room subtotal</span><span>${quote.roomSubtotal.toFixed(2)}</span></div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}><span>Resort fee</span><span>${quote.resortFee.toFixed(2)}</span></div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem', color: 'var(--success)' }}><span>Discount</span><span>-${quote.discount.toFixed(2)}</span></div>
-              <hr style={{ border: 'none', borderTop: '1px solid var(--glass-border)', margin: '0.6rem 0' }} />
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: '1.1rem' }}><span>Total</span><span data-testid="quote-total">${quote.total.toFixed(2)}</span></div>
+            <div
+              className="glass-panel"
+              style={{
+                padding: '1.25rem',
+                marginTop: '1.5rem',
+                background: 'rgba(255,255,255,0.03)',
+              }}
+            >
+              <div
+                style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}
+              >
+                <span>Nights</span>
+                <span>{quote.nights}</span>
+              </div>
+              <div
+                style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}
+              >
+                <span>Room subtotal</span>
+                <span>${quote.roomSubtotal.toFixed(2)}</span>
+              </div>
+              <div
+                style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}
+              >
+                <span>Resort fee</span>
+                <span>${quote.resortFee.toFixed(2)}</span>
+              </div>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  marginBottom: '0.4rem',
+                  color: 'var(--success)',
+                }}
+              >
+                <span>Discount</span>
+                <span>-${quote.discount.toFixed(2)}</span>
+              </div>
+              <hr
+                style={{
+                  border: 'none',
+                  borderTop: '1px solid var(--glass-border)',
+                  margin: '0.6rem 0',
+                }}
+              />
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  fontWeight: 700,
+                  fontSize: '1.1rem',
+                }}
+              >
+                <span>Total</span>
+                <span data-testid="quote-total">${quote.total.toFixed(2)}</span>
+              </div>
             </div>
           )}
         </div>
 
         {/* Availability / booking */}
         <div className="glass-panel" style={{ padding: '2rem' }}>
-          <h2 style={{ marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <h2
+            style={{ marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}
+          >
             <BedDouble size={20} /> Confirm Reservation
           </h2>
           <p style={{ color: 'var(--text-muted)', marginBottom: '1rem', fontSize: '0.9rem' }}>
-            <Users size={14} style={{ verticalAlign: 'middle' }} /> Uses the dates and room type selected on the left.
+            <Users size={14} style={{ verticalAlign: 'middle' }} /> Uses the dates and room type
+            selected on the left.
           </p>
 
-          <button className="btn btn-primary" style={{ width: '100%', marginBottom: '1rem' }} onClick={confirmBooking}>
+          <button
+            className="btn btn-primary"
+            style={{ width: '100%', marginBottom: '1rem' }}
+            onClick={confirmBooking}
+          >
             Book This Room
           </button>
-          {bookingStatus && <p style={{ color: 'var(--text-muted)', marginBottom: '1rem' }}>{bookingStatus}</p>}
+          {bookingStatus && (
+            <p style={{ color: 'var(--text-muted)', marginBottom: '1rem' }}>{bookingStatus}</p>
+          )}
 
-          <h3 style={{ marginBottom: '0.75rem', fontSize: '0.95rem', textTransform: 'uppercase', letterSpacing: '0.05em', opacity: 0.7 }}>Confirmed bookings</h3>
+          <h3
+            style={{
+              marginBottom: '0.75rem',
+              fontSize: '0.95rem',
+              textTransform: 'uppercase',
+              letterSpacing: '0.05em',
+              opacity: 0.7,
+            }}
+          >
+            Confirmed bookings
+          </h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
             {bookings.map((b, i) => (
-              <div key={i} className="glass-panel" style={{ padding: '0.75rem 1rem', background: 'rgba(255,255,255,0.03)', display: 'flex', justifyContent: 'space-between' }}>
-                <span>{ROOM_TYPES.find(r => r.id === b.roomId)?.name ?? b.roomId}</span>
-                <span style={{ color: 'var(--text-muted)' }}>{b.checkIn} → {b.checkOut}</span>
+              <div
+                key={i}
+                className="glass-panel"
+                style={{
+                  padding: '0.75rem 1rem',
+                  background: 'rgba(255,255,255,0.03)',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <span>{ROOM_TYPES.find((r) => r.id === b.roomId)?.name ?? b.roomId}</span>
+                <span style={{ color: 'var(--text-muted)' }}>
+                  {b.checkIn} → {b.checkOut}
+                </span>
               </div>
             ))}
           </div>

@@ -3,19 +3,19 @@
   --bg-base: #0f172a; /* Tailwind Slate 900 */
   --bg-surface: #1e293b; /* Tailwind Slate 800 */
   --bg-surface-elevated: #334155; /* Tailwind Slate 700 */
-  
+
   --primary: #3b82f6; /* Blue 500 */
   --primary-hover: #2563eb; /* Blue 600 */
   --primary-glow: rgba(59, 130, 246, 0.5);
-  
+
   --secondary: #8b5cf6; /* Violet 500 */
   --secondary-hover: #7c3aed; /* Violet 600 */
-  
+
   --danger: #ef4444; /* Red 500 */
   --danger-hover: #dc2626;
-  
+
   --success: #10b981; /* Emerald 500 */
-  
+
   --text-primary: #f8fafc; /* Slate 50 — alias */
   --text-main: #f8fafc; /* Slate 50 */
   --text-muted: #cbd5e1; /* Slate 300 */
@@ -25,7 +25,7 @@
   --glass-bg: rgba(30, 41, 59, 0.7);
   --glass-border: rgba(255, 255, 255, 0.1);
   --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-  
+
   /* Radii */
   --radius-sm: 0.25rem;
   --radius-md: 0.5rem;
@@ -51,7 +51,15 @@
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family:
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif;
   background-color: var(--bg-base);
   color: var(--text-main);
   min-height: 100vh;
@@ -60,7 +68,12 @@ body {
 }
 
 /* Typography utilities */
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   color: var(--text-main);
   font-weight: 600;
   line-height: 1.2;
@@ -149,8 +162,14 @@ p {
 
 /* Dynamic Animations */
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .animate-fade-in {
@@ -184,7 +203,7 @@ p {
 
 /* ── Button disabled state ───────────────────────────────────────────────── */
 .btn:disabled,
-.btn[aria-disabled="true"] {
+.btn[aria-disabled='true'] {
   opacity: 0.4;
   cursor: not-allowed;
   transform: none !important;
@@ -193,8 +212,12 @@ p {
 
 /* ── Skeleton loader ─────────────────────────────────────────────────────── */
 @keyframes shimmer {
-  0%   { background-position: -600px 0; }
-  100% { background-position:  600px 0; }
+  0% {
+    background-position: -600px 0;
+  }
+  100% {
+    background-position: 600px 0;
+  }
 }
 
 .skeleton {
@@ -202,7 +225,7 @@ p {
   background: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0.04) 25%,
-    rgba(255, 255, 255, 0.10) 50%,
+    rgba(255, 255, 255, 0.1) 50%,
     rgba(255, 255, 255, 0.04) 75%
   );
   background-size: 1200px 100%;

@@ -25,9 +25,7 @@ export const QALayout = ({
     <QAProvider>
       <div className="qa-layout">
         <div className="qa-layout__app">
-          <div className="qa-layout__app-inner">
-            {children}
-          </div>
+          <div className="qa-layout__app-inner">{children}</div>
         </div>
         <div className="qa-layout__inspector">
           <QAInspectorPanel dockerLab={dockerLab} showDataTabs={showDataTabs} />

@@ -18,18 +18,18 @@ interface CartLine {
 }
 
 const MENU: MenuItem[] = [
-  { id: 'burger', name: 'Classic Burger', price: 9.5,  inStock: true },
-  { id: 'fries',  name: 'Crispy Fries',   price: 4.0,  inStock: true },
-  { id: 'salad',  name: 'Garden Salad',   price: 7.25, inStock: true },
-  { id: 'wings',  name: 'Buffalo Wings',  price: 11.0, inStock: false },
+  { id: 'burger', name: 'Classic Burger', price: 9.5, inStock: true },
+  { id: 'fries', name: 'Crispy Fries', price: 4.0, inStock: true },
+  { id: 'salad', name: 'Garden Salad', price: 7.25, inStock: true },
+  { id: 'wings', name: 'Buffalo Wings', price: 11.0, inStock: false },
 ];
 
 const ALLOWED_ZONES = ['10001', '10002', '10003'];
-const MIN_ORDER = 15;               // minimum food subtotal to check out
+const MIN_ORDER = 15; // minimum food subtotal to check out
 const FREE_DELIVERY_THRESHOLD = 30; // subtotal at/above this ships free
 const DELIVERY_FEE = 4.99;
 const TAX_RATE = 0.08;
-const PROMO_CODE = 'SAVE5';         // flat $5 off
+const PROMO_CODE = 'SAVE5'; // flat $5 off
 const PROMO_DISCOUNT = 5;
 const OPEN_HOUR = 9;
 const CLOSE_HOUR = 22;
@@ -50,7 +50,7 @@ const DeliveryInner = () => {
 
   const [cart, setCart] = useState<CartLine[]>([]);
   const [zip, setZip] = useState('');
-  const [slot, setSlot] = useState('');           // datetime-local delivery slot
+  const [slot, setSlot] = useState(''); // datetime-local delivery slot
   const [promo, setPromo] = useState('');
   const [appliedPromos, setAppliedPromos] = useState<string[]>([]);
   const [tipPct, setTipPct] = useState('15');
@@ -58,15 +58,15 @@ const DeliveryInner = () => {
   const [status, setStatus] = useState('');
   const [confirmation, setConfirmation] = useState('');
 
-  const menuItem = (id: string) => MENU.find(m => m.id === id) ?? MENU[0];
+  const menuItem = (id: string) => MENU.find((m) => m.id === id) ?? MENU[0];
 
   const addToCart = (item: MenuItem) => {
     // BUG DEL-09 (L3 UI Bug): the Add button works even for out-of-stock items —
     // there is no `disabled` / in-stock guard, so a sold-out item can be added.
     void item.inStock;
-    setCart(prev => {
-      const existing = prev.find(l => l.itemId === item.id);
-      if (existing) return prev.map(l => l.itemId === item.id ? { ...l, qty: l.qty + 1 } : l);
+    setCart((prev) => {
+      const existing = prev.find((l) => l.itemId === item.id);
+      if (existing) return prev.map((l) => (l.itemId === item.id ? { ...l, qty: l.qty + 1 } : l));
       return [...prev, { itemId: item.id, qty: 1 }];
     });
   };
@@ -75,7 +75,9 @@ const DeliveryInner = () => {
     const qty = parseInt(raw, 10);
     // BUG DEL-06 (L3 Boundary): quantity has no upper cap and no lower floor —
     // 9999 and negative quantities are both accepted (should clamp to 1..99).
-    setCart(prev => prev.map(l => l.itemId === itemId ? { ...l, qty: isNaN(qty) ? 0 : qty } : l));
+    setCart((prev) =>
+      prev.map((l) => (l.itemId === itemId ? { ...l, qty: isNaN(qty) ? 0 : qty } : l)),
+    );
   };
 
   const applyPromo = () => {
@@ -86,12 +88,11 @@ const DeliveryInner = () => {
     }
     // BUG DEL-04 (L4 Logic): the promo can be applied more than once — the same
     // code stacks because there is no "already applied" guard.
-    setAppliedPromos(prev => [...prev, code]);
+    setAppliedPromos((prev) => [...prev, code]);
     setStatus(`Promo ${code} applied.`);
   };
 
-  const foodSubtotal = () =>
-    cart.reduce((sum, l) => sum + menuItem(l.itemId).price * l.qty, 0);
+  const foodSubtotal = () => cart.reduce((sum, l) => sum + menuItem(l.itemId).price * l.qty, 0);
 
   const isWithinHours = () => {
     // BUG DEL-10 (L5 Timezone): operating-hours check builds a Date from a string,
@@ -189,10 +190,16 @@ Customers build a cart, choose a delivery ZIP and time-slot, apply a promo, pick
 14 bugs, difficulty levels 3-5 (missing validation, boundary value, logic, date/time, timezone, UI).`);
 
     setDbTables({
-      Menu: MENU.map((m, i) => ({ id: i + 1, code: m.id, name: m.name, price: m.price, inStock: m.inStock })),
+      Menu: MENU.map((m, i) => ({
+        id: i + 1,
+        code: m.id,
+        name: m.name,
+        price: m.price,
+        inStock: m.inStock,
+      })),
       Orders: [
         { id: 9001, zip: '10001', subtotal: 24.5, tip: 3.68, total: 31.65, status: 'delivered' },
-        { id: 9002, zip: '10003', subtotal: 12.0, tip: 1.8,  total: 18.75, status: 'in-transit' },
+        { id: 9002, zip: '10003', subtotal: 12.0, tip: 1.8, total: 18.75, status: 'in-transit' },
       ],
       DeliveryZones: ALLOWED_ZONES.map((z, i) => ({ id: i + 1, zip: z, active: true })),
     });
@@ -201,7 +208,8 @@ Customers build a cart, choose a delivery ZIP and time-slot, apply a promo, pick
       {
         method: 'POST',
         path: '/api/checkout',
-        description: 'Places an order. (Reflects DEL-02: no minimum-order check, and DEL-01: no zone check.)',
+        description:
+          'Places an order. (Reflects DEL-02: no minimum-order check, and DEL-01: no zone check.)',
         payloadTemplate: '{\n  "zip": "99999",\n  "subtotal": 8.00\n}',
         handler: (requestBody: string) => {
           try {
@@ -216,7 +224,8 @@ Customers build a cart, choose a delivery ZIP and time-slot, apply a promo, pick
       {
         method: 'POST',
         path: '/api/quote',
-        description: 'Prices an order. (Reflects DEL-03: free-delivery uses > not >=, and DEL-08: tax before discount.)',
+        description:
+          'Prices an order. (Reflects DEL-03: free-delivery uses > not >=, and DEL-08: tax before discount.)',
         payloadTemplate: '{\n  "subtotal": 30,\n  "discount": 5\n}',
         handler: (requestBody: string) => {
           try {
@@ -235,36 +244,83 @@ Customers build a cart, choose a delivery ZIP and time-slot, apply a promo, pick
     ];
     setApiEndpoints(endpoints);
 
-    setRemoteSolutions({ app: 'delivery', bugIds: ['DEL-01', 'DEL-02', 'DEL-03', 'DEL-04', 'DEL-05', 'DEL-06', 'DEL-07', 'DEL-08', 'DEL-09', 'DEL-10', 'DEL-11', 'DEL-12', 'DEL-13', 'DEL-14'] });
+    setRemoteSolutions({
+      app: 'delivery',
+      bugIds: [
+        'DEL-01',
+        'DEL-02',
+        'DEL-03',
+        'DEL-04',
+        'DEL-05',
+        'DEL-06',
+        'DEL-07',
+        'DEL-08',
+        'DEL-09',
+        'DEL-10',
+        'DEL-11',
+        'DEL-12',
+        'DEL-13',
+        'DEL-14',
+      ],
+    });
   }, [setRequirements, setDbTables, setApiEndpoints, setRemoteSolutions]);
 
   const inputStyle = { marginBottom: '1rem' };
 
   return (
     <div className="container animate-fade-in" style={{ paddingBottom: '4rem' }}>
-      <button className="btn btn-secondary" onClick={() => navigate('/')} style={{ marginBottom: '2rem' }}>
+      <button
+        className="btn btn-secondary"
+        onClick={() => navigate('/')}
+        style={{ marginBottom: '2rem' }}
+      >
         <ArrowLeft size={18} /> <BackToHubLabel />
       </button>
 
       <div style={{ marginBottom: '2rem' }}>
-        <h1 style={{ fontSize: '2.5rem', marginBottom: '0.5rem', color: 'var(--primary)' }}>QuickBite</h1>
+        <h1 style={{ fontSize: '2.5rem', marginBottom: '0.5rem', color: 'var(--primary)' }}>
+          QuickBite
+        </h1>
         <p>Food-delivery ordering: build a cart, price it, and check out. (Difficulty: Medium)</p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '2rem' }}>
-
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
+          gap: '2rem',
+        }}
+      >
         {/* Menu */}
         <div className="glass-panel" style={{ padding: '2rem' }}>
-          <h2 style={{ marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <h2
+            style={{ marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}
+          >
             <Utensils size={20} /> Menu
           </h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-            {MENU.map(item => (
-              <div key={item.id} className="glass-panel" style={{ padding: '0.75rem 1rem', background: 'rgba(255,255,255,0.03)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            {MENU.map((item) => (
+              <div
+                key={item.id}
+                className="glass-panel"
+                style={{
+                  padding: '0.75rem 1rem',
+                  background: 'rgba(255,255,255,0.03)',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                }}
+              >
                 <div>
                   <div>{item.name}</div>
-                  <div style={{ color: item.inStock ? 'var(--text-muted)' : 'var(--danger, #e66)', fontSize: '0.85rem' }}>
-                    ${item.price.toFixed(2)}{item.inStock ? '' : ' — Out of stock'}
+                  <div
+                    style={{
+                      color: item.inStock ? 'var(--text-muted)' : 'var(--danger, #e66)',
+                      fontSize: '0.85rem',
+                    }}
+                  >
+                    ${item.price.toFixed(2)}
+                    {item.inStock ? '' : ' — Out of stock'}
                   </div>
                 </div>
                 {/* BUG DEL-09: no `disabled` for out-of-stock items. */}
@@ -282,14 +338,33 @@ Customers build a cart, choose a delivery ZIP and time-slot, apply a promo, pick
 
         {/* Cart & checkout */}
         <div className="glass-panel" style={{ padding: '2rem' }}>
-          <h2 style={{ marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <h2
+            style={{ marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}
+          >
             <ShoppingCart size={20} /> Your Cart
           </h2>
 
-          {cart.length === 0 && <p style={{ color: 'var(--text-muted)', marginBottom: '1rem' }}>Cart is empty.</p>}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '1rem' }}>
-            {cart.map(line => (
-              <div key={line.itemId} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
+          {cart.length === 0 && (
+            <p style={{ color: 'var(--text-muted)', marginBottom: '1rem' }}>Cart is empty.</p>
+          )}
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '0.5rem',
+              marginBottom: '1rem',
+            }}
+          >
+            {cart.map((line) => (
+              <div
+                key={line.itemId}
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                }}
+              >
                 <span>{menuItem(line.itemId).name}</span>
                 <input
                   type="number"
@@ -298,33 +373,66 @@ Customers build a cart, choose a delivery ZIP and time-slot, apply a promo, pick
                   data-testid={`qty-${line.itemId}`}
                   style={{ width: '5rem' }}
                   value={line.qty}
-                  onChange={e => setQty(line.itemId, e.target.value)}
+                  onChange={(e) => setQty(line.itemId, e.target.value)}
                 />
               </div>
             ))}
           </div>
 
           <div className="input-group" style={inputStyle}>
-            <label className="input-label" htmlFor="zip">Delivery ZIP</label>
-            <input id="zip" className="input-field" value={zip} onChange={e => setZip(e.target.value)} placeholder="10001" />
+            <label className="input-label" htmlFor="zip">
+              Delivery ZIP
+            </label>
+            <input
+              id="zip"
+              className="input-field"
+              value={zip}
+              onChange={(e) => setZip(e.target.value)}
+              placeholder="10001"
+            />
           </div>
 
           <div className="input-group" style={inputStyle}>
-            <label className="input-label" htmlFor="slot">Delivery time-slot</label>
-            <input id="slot" type="datetime-local" className="input-field" value={slot} onChange={e => setSlot(e.target.value)} />
+            <label className="input-label" htmlFor="slot">
+              Delivery time-slot
+            </label>
+            <input
+              id="slot"
+              type="datetime-local"
+              className="input-field"
+              value={slot}
+              onChange={(e) => setSlot(e.target.value)}
+            />
           </div>
 
           <div className="input-group" style={inputStyle}>
-            <label className="input-label" htmlFor="promo">Promo code</label>
+            <label className="input-label" htmlFor="promo">
+              Promo code
+            </label>
             <div style={{ display: 'flex', gap: '0.5rem' }}>
-              <input id="promo" className="input-field" value={promo} onChange={e => setPromo(e.target.value)} placeholder={PROMO_CODE} />
-              <button className="btn btn-secondary" onClick={applyPromo}><Tag size={16} /> Apply</button>
+              <input
+                id="promo"
+                className="input-field"
+                value={promo}
+                onChange={(e) => setPromo(e.target.value)}
+                placeholder={PROMO_CODE}
+              />
+              <button className="btn btn-secondary" onClick={applyPromo}>
+                <Tag size={16} /> Apply
+              </button>
             </div>
           </div>
 
           <div className="input-group" style={inputStyle}>
-            <label className="input-label" htmlFor="tip">Tip</label>
-            <select id="tip" className="input-field" value={tipPct} onChange={e => setTipPct(e.target.value)}>
+            <label className="input-label" htmlFor="tip">
+              Tip
+            </label>
+            <select
+              id="tip"
+              className="input-field"
+              value={tipPct}
+              onChange={(e) => setTipPct(e.target.value)}
+            >
               <option value="0">No tip</option>
               <option value="10">10%</option>
               <option value="15">15%</option>
@@ -332,26 +440,98 @@ Customers build a cart, choose a delivery ZIP and time-slot, apply a promo, pick
             </select>
           </div>
 
-          <button className="btn btn-primary" style={{ width: '100%' }} data-testid="place-order" onClick={placeOrder}>
+          <button
+            className="btn btn-primary"
+            style={{ width: '100%' }}
+            data-testid="place-order"
+            onClick={placeOrder}
+          >
             <Truck size={18} /> Place Order
           </button>
 
           {status && <p style={{ marginTop: '1rem', color: 'var(--text-muted)' }}>{status}</p>}
 
           {summary && (
-            <div className="glass-panel" style={{ padding: '1.25rem', marginTop: '1.5rem', background: 'rgba(255,255,255,0.03)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}><span>Subtotal</span><span data-testid="sum-subtotal">${summary.subtotal.toFixed(2)}</span></div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}><span>Delivery fee</span><span data-testid="sum-delivery">${summary.deliveryFee.toFixed(2)}</span></div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem', color: 'var(--success)' }}><span>Discount</span><span data-testid="sum-discount">-${summary.discount.toFixed(2)}</span></div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}><span>Tax</span><span data-testid="sum-tax">${summary.tax.toFixed(2)}</span></div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}><span>Tip</span><span data-testid="sum-tip">${summary.tip.toFixed(2)}</span></div>
-              <hr style={{ border: 'none', borderTop: '1px solid var(--glass-border)', margin: '0.6rem 0' }} />
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: '1.1rem' }}><span>Total</span><span data-testid="order-total">${summary.total.toFixed(2)}</span></div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.4rem', color: 'var(--text-muted)' }}><span>ETA</span><span data-testid="order-eta">{summary.eta}</span></div>
+            <div
+              className="glass-panel"
+              style={{
+                padding: '1.25rem',
+                marginTop: '1.5rem',
+                background: 'rgba(255,255,255,0.03)',
+              }}
+            >
+              <div
+                style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}
+              >
+                <span>Subtotal</span>
+                <span data-testid="sum-subtotal">${summary.subtotal.toFixed(2)}</span>
+              </div>
+              <div
+                style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}
+              >
+                <span>Delivery fee</span>
+                <span data-testid="sum-delivery">${summary.deliveryFee.toFixed(2)}</span>
+              </div>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  marginBottom: '0.4rem',
+                  color: 'var(--success)',
+                }}
+              >
+                <span>Discount</span>
+                <span data-testid="sum-discount">-${summary.discount.toFixed(2)}</span>
+              </div>
+              <div
+                style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}
+              >
+                <span>Tax</span>
+                <span data-testid="sum-tax">${summary.tax.toFixed(2)}</span>
+              </div>
+              <div
+                style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}
+              >
+                <span>Tip</span>
+                <span data-testid="sum-tip">${summary.tip.toFixed(2)}</span>
+              </div>
+              <hr
+                style={{
+                  border: 'none',
+                  borderTop: '1px solid var(--glass-border)',
+                  margin: '0.6rem 0',
+                }}
+              />
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  fontWeight: 700,
+                  fontSize: '1.1rem',
+                }}
+              >
+                <span>Total</span>
+                <span data-testid="order-total">${summary.total.toFixed(2)}</span>
+              </div>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  marginTop: '0.4rem',
+                  color: 'var(--text-muted)',
+                }}
+              >
+                <span>ETA</span>
+                <span data-testid="order-eta">{summary.eta}</span>
+              </div>
             </div>
           )}
 
-          {confirmation && <p data-testid="confirmation" style={{ marginTop: '1rem', color: 'var(--success)' }}>{confirmation}</p>}
+          {confirmation && (
+            <p data-testid="confirmation" style={{ marginTop: '1rem', color: 'var(--success)' }}>
+              {confirmation}
+            </p>
+          )}
         </div>
       </div>
     </div>
