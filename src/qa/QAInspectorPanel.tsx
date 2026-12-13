@@ -479,11 +479,7 @@ export const QAInspectorPanel = ({
 
   const tabs = [
     { id: 'reqs' as const, label: t('tab.reqs'), icon: <BookOpen size={14} aria-hidden="true" /> },
-    // The DB viewer stays whenever the page feeds it tables, even in modules
-    // whose API moved to the Docker lab: many hints and "evidence corners"
-    // (verification codes, Registrations_Log, stored ages, account owners)
-    // live only in these tables, which are the web app's own state.
-    ...(showDataTabs || Object.keys(dbTables).length > 0
+    ...(showDataTabs
       ? [{ id: 'db' as const, label: t('tab.db'), icon: <Database size={14} aria-hidden="true" /> }]
       : []),
     ...(showDataTabs

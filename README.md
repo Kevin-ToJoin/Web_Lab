@@ -151,7 +151,8 @@ below the app instead. The inspector shows these tabs:
   lightweight built-in Markdown renderer (headings, bold, inline code, lists, code blocks).
 - **DB** — A read-only table viewer that pretty-prints the underlying database tables as JSON.
   Use it to compare what the UI shows against what the data actually contains — key for data
-  integrity bugs. It appears whenever the current page supplies tables.
+  integrity bugs. Shown only when a layout passes `showDataTabs`; the Dockerised modules hide
+  it, since their real database lives in the API Lab.
 - **API Lab** — How to run the app's real API, database and network layer locally with Docker
   (`dockerLab` prop), including the `docker-compose.yml` download.
 - **API** — A **functional** in-browser API tester, shown only when a layout passes
