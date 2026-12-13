@@ -250,7 +250,7 @@ Customers build a cart, choose a delivery ZIP and time-slot, apply a promo, pick
         <p>Food-delivery ordering: build a cart, price it, and check out. (Difficulty: Medium)</p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '2rem' }}>
 
         {/* Menu */}
         <div className="glass-panel" style={{ padding: '2rem' }}>

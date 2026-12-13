@@ -312,7 +312,7 @@ questions, flag items for review, and submit for an automatically-graded score.
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '2rem' }}>
 
         {/* Question / answering */}
         <div className="glass-panel" style={{ padding: '2rem' }}>

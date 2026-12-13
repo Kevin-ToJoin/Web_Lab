@@ -208,3 +208,58 @@ p {
   background-size: 1200px 100%;
   animation: shimmer 1.6s infinite linear;
 }
+
+/* ── Split-screen QA layout (app + inspector) ────────────────────────────── */
+/* Side by side on wide screens; stacked on narrow ones, where a 400px-minimum
+   inspector would otherwise squeeze the app under test to a sliver. */
+.qa-layout {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg-base);
+}
+
+.qa-layout__app {
+  flex: 7;
+  min-width: 0;
+  overflow-y: auto;
+  position: relative;
+}
+
+.qa-layout__app-inner {
+  padding: 2rem;
+}
+
+.qa-layout__inspector {
+  flex: 3;
+  min-width: 400px;
+  max-width: 500px;
+  border-left: 1px solid var(--glass-border);
+  z-index: 10;
+}
+
+@media (max-width: 900px) {
+  .qa-layout {
+    flex-direction: column;
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+
+  .qa-layout__app {
+    overflow-y: visible;
+  }
+
+  .qa-layout__app-inner {
+    padding: 1rem;
+  }
+
+  .qa-layout__inspector {
+    min-width: 0;
+    max-width: none;
+    height: 75vh;
+    border-left: none;
+    border-top: 1px solid var(--glass-border);
+  }
+}

@@ -233,7 +233,9 @@ export const QAInspectorPanel = ({ showDataTabs = true, dockerLab }: { showDataT
         ))}
       </div>
 
-      <div role="tabpanel" style={{ padding: '1.5rem', flex: 1, overflowY: 'auto' }}>
+      {/* Extra bottom padding so the floating "File Bug Report" button never
+          covers the last lines of a tab: they can always scroll above it. */}
+      <div role="tabpanel" style={{ padding: '1.5rem 1.5rem 5.5rem', flex: 1, overflowY: 'auto' }}>
         {activeTab === 'reqs' && (
           <div>
             {requirementsMarkdown

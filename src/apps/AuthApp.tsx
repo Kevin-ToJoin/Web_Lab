@@ -324,7 +324,7 @@ A hardened sign-up, login, password-reset, and 2FA flow.
         </button>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '2rem' }}>
 
         {/* Sign-up */}
         <div className="glass-panel" style={{ padding: '2rem' }}>

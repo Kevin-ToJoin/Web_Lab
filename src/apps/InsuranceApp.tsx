@@ -313,7 +313,7 @@ Agents price an auto policy from driver, vehicle, and coverage inputs.
         <p>Auto-insurance premium calculator: rate a policy from driver, vehicle, and coverage. (Difficulty: Expert)</p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '2rem' }}>
 
         {/* Quote form */}
         <div className="glass-panel" style={{ padding: '2rem' }}>
