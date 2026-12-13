@@ -136,6 +136,8 @@ p {
   flex-direction: column;
   gap: 0.5rem;
   margin-bottom: 1rem;
+  /* Dentro de una fila flex, sin esto el campo no baja de su ancho natural y se sale de la tarjeta. */
+  min-width: 0;
 }
 
 .input-label {
