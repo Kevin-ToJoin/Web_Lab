@@ -9,6 +9,12 @@ const APP_LABELS: Record<string, string> = {
   healthcare:   'Patient Portal',
   trading:      'Trading Dashboard',
   registration: 'Registration Portal',
+  hotel:        'Hotel Booking (StayEasy)',
+  delivery:     'Food Delivery (QuickBite)',
+  exam:         'Online Exam (CertifyHub)',
+  insurance:    'Insurance Quote (SecureQuote)',
+  auth:         'Account Security (VaultAuth)',
+  mobile:       'Mobile Wallet (MobiTap)',
 };
 
 const severityColor: Record<Severity, string> = {

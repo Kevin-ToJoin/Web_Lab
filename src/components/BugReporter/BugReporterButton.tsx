@@ -10,6 +10,12 @@ const pathToAppId = (pathname: string): string | null => {
   if (pathname.startsWith('/healthcare'))   return 'healthcare';
   if (pathname.startsWith('/trading'))      return 'trading';
   if (pathname.startsWith('/registration')) return 'registration';
+  if (pathname.startsWith('/hotel'))        return 'hotel';
+  if (pathname.startsWith('/delivery'))     return 'delivery';
+  if (pathname.startsWith('/exam'))         return 'exam';
+  if (pathname.startsWith('/insurance'))    return 'insurance';
+  if (pathname.startsWith('/auth'))         return 'auth';
+  if (pathname.startsWith('/mobile'))       return 'mobile';
   return null; // hub — button hidden
 };
 
