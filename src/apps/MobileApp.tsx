@@ -14,6 +14,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { QALayout } from '../qa/QALayout';
 import { useQAPanel, type APIEndpoint } from '../qa/QAContext';
+import { BackToHubLabel } from '../i18n/BackToHubLabel';
 
 interface Txn {
   id: number;
@@ -177,7 +178,7 @@ A phone-first wallet: check your balance, send money, and review recent activity
         onClick={() => navigate('/')}
         style={{ marginBottom: '2rem' }}
       >
-        <ArrowLeft size={18} /> Back to Hub
+        <ArrowLeft size={18} /> <BackToHubLabel />
       </button>
 
       <div style={{ marginBottom: '2rem' }}>

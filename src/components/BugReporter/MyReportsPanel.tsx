@@ -1,6 +1,7 @@
 import { X, Trash2, Bug, CheckCircle, AlertCircle } from 'lucide-react';
 import { useBugReporter, type BugReport, type Severity } from '../../context/BugReporterContext';
 import { knownBugs, TOTAL_BUGS } from '../../data/knownBugs';
+import { useI18n } from '../../i18n/LanguageContext';
 
 const APP_LABELS: Record<string, string> = {
   catalog:      'Product Catalog',
@@ -42,6 +43,7 @@ const ScoreBadge = ({ appId }: { appId: string }) => {
 };
 
 const ReportCard = ({ report }: { report: BugReport }) => {
+  const { t } = useI18n();
   const known = report.matchedKnownBugId
     ? knownBugs.find(b => b.id === report.matchedKnownBugId)
     : null;
@@ -59,13 +61,13 @@ const ReportCard = ({ report }: { report: BugReport }) => {
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.4rem' }}>
           <CheckCircle size={13} color="var(--success)" />
           <span style={{ fontSize: '0.78rem', color: 'var(--success)', fontWeight: 600 }}>
-            Matched {known.id} — Level {known.level} · {known.technique}
+            {t('reports.matched', { id: known.id, level: known.level, technique: known.technique })}
           </span>
         </div>
       ) : (
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.4rem' }}>
           <AlertCircle size={13} color="var(--text-disabled)" />
-          <span style={{ fontSize: '0.78rem', color: 'var(--text-disabled)' }}>Unverified report</span>
+          <span style={{ fontSize: '0.78rem', color: 'var(--text-disabled)' }}>{t('reports.unverified')}</span>
         </div>
       )}
 
@@ -78,6 +80,7 @@ const ReportCard = ({ report }: { report: BugReport }) => {
 
 export const MyReportsPanel = () => {
   const { isReportsPanelOpen, toggleReportsPanel, reports, clearReports, getScoreForApp } = useBugReporter();
+  const { t } = useI18n();
 
   if (!isReportsPanelOpen) return null;
 
@@ -116,13 +119,13 @@ export const MyReportsPanel = () => {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
               <Bug size={20} color="var(--danger)" />
-              <h2 style={{ fontSize: '1.1rem' }}>My Bug Reports</h2>
+              <h2 style={{ fontSize: '1.1rem' }}>{t('reports.title')}</h2>
             </div>
             <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-              Total verified: <strong style={{ color: 'var(--success)' }}>{totalFound}</strong> / {totalKnown} known bugs
+              {t('reports.totalVerified')} <strong style={{ color: 'var(--success)' }}>{totalFound}</strong> / {totalKnown} {t('reports.knownBugs')}
             </p>
           </div>
-          <button type="button" className="btn btn-secondary" style={{ padding: '0.4rem' }} onClick={toggleReportsPanel} aria-label="Close panel">
+          <button type="button" className="btn btn-secondary" style={{ padding: '0.4rem' }} onClick={toggleReportsPanel} aria-label={t('reports.closeAria')}>
             <X size={18} />
           </button>
         </div>
@@ -139,7 +142,7 @@ export const MyReportsPanel = () => {
                 {globalFound}
               </span>
               <span style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-muted)' }}>
-                / {TOTAL_BUGS} bugs found
+                / {TOTAL_BUGS} {t('reports.bugsFound')}
               </span>
             </div>
             <span style={{ fontSize: '1rem', fontWeight: 700, color: globalFound > 0 ? 'var(--success)' : 'var(--text-muted)' }}>
@@ -161,8 +164,8 @@ export const MyReportsPanel = () => {
           {reports.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '3rem 0', color: 'var(--text-disabled)' }}>
               <Bug size={40} style={{ marginBottom: '1rem', opacity: 0.3 }} />
-              <p>No bug reports yet.</p>
-              <p style={{ fontSize: '0.85rem', marginTop: '0.25rem' }}>Open an app and click "File Bug Report" to start.</p>
+              <p>{t('reports.empty')}</p>
+              <p style={{ fontSize: '0.85rem', marginTop: '0.25rem' }}>{t('reports.emptyHint')}</p>
             </div>
           ) : (
             Object.entries(byApp).map(([appId, appReports]) => {
@@ -171,7 +174,7 @@ export const MyReportsPanel = () => {
                 <div key={appId} style={{ marginBottom: '2rem' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
                     <h3 style={{ fontSize: '0.9rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                      {APP_LABELS[appId]}
+                      {t(`app.${appId}.title`)}
                     </h3>
                     <ScoreBadge appId={appId} />
                   </div>
@@ -188,7 +191,7 @@ export const MyReportsPanel = () => {
         {reports.length > 0 && (
           <div style={{ padding: '1rem 1.5rem', borderTop: '1px solid var(--glass-border)', flexShrink: 0 }}>
             <button type="button" className="btn btn-secondary" style={{ width: '100%', color: 'var(--danger)' }} onClick={clearReports}>
-              <Trash2 size={16} aria-hidden="true" /> Clear All Reports
+              <Trash2 size={16} aria-hidden="true" /> {t('reports.clear')}
             </button>
           </div>
         )}

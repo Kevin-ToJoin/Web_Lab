@@ -1,5 +1,6 @@
 import { ArrowLeft, Activity } from 'lucide-react';
 import { useNavigate, NavLink } from 'react-router-dom';
+import { BackToHubLabel } from '../../../i18n/BackToHubLabel';
 
 const NAV = [
   { to: '/healthcare', label: 'Records', end: true },
@@ -15,7 +16,7 @@ export const HealthChrome = ({ children }: { children: React.ReactNode }) => {
   return (
     <div className="container animate-fade-in" style={{ paddingBottom: '4rem' }}>
       <button className="btn btn-secondary" onClick={() => navigate('/')} style={{ marginBottom: '2rem' }}>
-        <ArrowLeft size={18} /> Back to Hub
+        <ArrowLeft size={18} /> <BackToHubLabel />
       </button>
 
       <div style={{ marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQAPanel, type APIEndpoint } from '../../../qa/QAContext';
 import { useCart } from '../context/CartContext';
 import { PRODUCTS } from '../data/mockStore';
+import { BackToHubLabel } from '../../../i18n/BackToHubLabel';
 
 export const Storefront = () => {
   const navigate = useNavigate();
@@ -66,7 +67,7 @@ export const Storefront = () => {
   return (
     <div className="container animate-fade-in" style={{ paddingBottom: '4rem' }}>
       <button className="btn btn-secondary" onClick={() => navigate('/')} style={{ marginBottom: '2rem' }}>
-        <ArrowLeft size={18} /> Back to Hub
+        <ArrowLeft size={18} /> <BackToHubLabel />
       </button>
 
       <div style={{ marginBottom: '2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

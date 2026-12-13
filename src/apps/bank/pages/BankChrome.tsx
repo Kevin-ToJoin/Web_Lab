@@ -1,6 +1,7 @@
 import { ArrowLeft, Landmark } from 'lucide-react';
 import { useNavigate, NavLink } from 'react-router-dom';
 import { CURRENT_USER } from '../context/BankContext';
+import { BackToHubLabel } from '../../../i18n/BackToHubLabel';
 
 const NAV = [
   { to: '/bank', label: 'Dashboard', end: true },
@@ -17,7 +18,7 @@ export const BankChrome = ({ children }: { children: React.ReactNode }) => {
   return (
     <div className="container animate-fade-in" style={{ paddingBottom: '4rem' }}>
       <button className="btn btn-secondary" onClick={() => navigate('/')} style={{ marginBottom: '2rem' }}>
-        <ArrowLeft size={18} /> Back to Hub
+        <ArrowLeft size={18} /> <BackToHubLabel />
       </button>
 
       <div style={{ marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

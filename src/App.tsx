@@ -265,8 +265,16 @@ const MainMenu = () => {
   );
 };
 
+// Translated fallback text for lazy-loaded routes.
+const LoadingLabel = () => {
+  const { t } = useI18n();
+  return <>{t('nav.loading')}</>;
+};
+
 // --- 404 Page ---
-const NotFound = () => (
+const NotFound = () => {
+  const { t } = useI18n();
+  return (
   <div style={{
     minHeight: '100vh',
     display: 'flex',
@@ -282,7 +290,7 @@ const NotFound = () => (
     <Bug size={56} color="var(--text-disabled)" />
     <h1 style={{ fontSize: '4rem', fontWeight: 700, color: 'var(--text-disabled)' }}>404</h1>
     <p style={{ fontSize: '1.25rem', color: 'var(--text-muted)', maxWidth: '400px' }}>
-      Page not found. This URL doesn't exist in the lab.
+      {t('notFound.text')}
     </p>
     <Link
       to="/"
@@ -299,10 +307,11 @@ const NotFound = () => (
         fontSize: '1rem'
       }}
     >
-      <Home size={18} /> Back to Hub
+      <Home size={18} /> {t('nav.backToHub')}
     </Link>
   </div>
-);
+  );
+};
 
 // The router base is derived from Vite's BASE_URL (set from vite.config `base`).
 // Online (Vercel) builds under /Lab101/; the Docker image builds with VITE_BASE=/
@@ -316,7 +325,7 @@ function App() {
       <Router basename={ROUTER_BASENAME}>
         <Suspense fallback={
           <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-base)', color: 'var(--text-muted)' }}>
-            <Bug size={20} style={{ marginRight: '0.5rem' }} aria-hidden="true" /> Loading…
+            <Bug size={20} style={{ marginRight: '0.5rem' }} aria-hidden="true" /> <LoadingLabel />
           </div>
         }>
         <Routes>

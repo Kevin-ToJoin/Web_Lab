@@ -3,6 +3,7 @@ import { CheckCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useQAPanel } from '../../../qa/QAContext';
 import { useRegistration } from '../context/RegistrationContext';
+import { BackToHubLabel } from '../../../i18n/BackToHubLabel';
 
 export const Success = () => {
   const navigate = useNavigate();
@@ -50,7 +51,7 @@ URL: \`/registration/success\`
       <p style={{ color: 'var(--text-muted)', marginBottom: '2rem' }}>A verification email was sent to <strong style={{ color: 'var(--text-main)' }}>{reviewEmail}</strong>.</p>
       {/* BUG REG-29: no link to /registration/verify */}
       <button type="button" className="btn btn-primary" onClick={() => navigate('/')}>
-        Back to Hub
+        <BackToHubLabel />
       </button>
     </div>
   );

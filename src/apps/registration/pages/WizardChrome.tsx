@@ -1,6 +1,7 @@
 import { ArrowLeft, User, Lock, CheckCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useRegistration } from '../context/RegistrationContext';
+import { BackToHubLabel } from '../../../i18n/BackToHubLabel';
 
 const STEPS = [
   { n: 1, label: 'Personal', icon: <User size={14} /> },
@@ -16,7 +17,7 @@ export const WizardChrome = ({ children }: { children: React.ReactNode }) => {
   return (
     <div className="container animate-fade-in" style={{ maxWidth: '640px', paddingBottom: '4rem' }}>
       <button type="button" className="btn btn-secondary" onClick={() => navigate('/')} style={{ marginBottom: '2rem' }}>
-        <ArrowLeft size={18} /> Back to Hub
+        <ArrowLeft size={18} /> <BackToHubLabel />
       </button>
 
       <div style={{ marginBottom: '2rem' }}>

@@ -1,6 +1,7 @@
 import { useLocation } from 'react-router-dom';
 import { Bug } from 'lucide-react';
 import { useBugReporter } from '../../context/BugReporterContext';
+import { useI18n } from '../../i18n/LanguageContext';
 
 // Map URL prefixes to appId strings used in BugReporterContext / knownBugs
 const pathToAppId = (pathname: string): string | null => {
@@ -22,6 +23,7 @@ const pathToAppId = (pathname: string): string | null => {
 export const BugReporterButton = () => {
   const { pathname } = useLocation();
   const { openModal } = useBugReporter();
+  const { t } = useI18n();
 
   const appId = pathToAppId(pathname);
   if (!appId) return null; // don't show on the hub
@@ -29,7 +31,7 @@ export const BugReporterButton = () => {
   return (
     <button
       type="button"
-      aria-label="File a bug report"
+      aria-label={t('report.buttonAria')}
       onClick={() => openModal(appId)}
       style={{
         position: 'fixed',
@@ -60,7 +62,7 @@ export const BugReporterButton = () => {
       }}
     >
       <Bug size={16} aria-hidden="true" />
-      File Bug Report
+      {t('report.button')}
     </button>
   );
 };

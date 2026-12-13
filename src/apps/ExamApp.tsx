@@ -3,6 +3,7 @@ import { ArrowLeft, Clock, Flag, ChevronLeft, ChevronRight, Award, CheckCircle }
 import { useNavigate } from 'react-router-dom';
 import { QALayout } from '../qa/QALayout';
 import { useQAPanel, type APIEndpoint } from '../qa/QAContext';
+import { BackToHubLabel } from '../i18n/BackToHubLabel';
 
 interface Question {
   id: string;
@@ -298,7 +299,7 @@ questions, flag items for review, and submit for an automatically-graded score.
   return (
     <div className="container animate-fade-in" style={{ paddingBottom: '4rem' }}>
       <button className="btn btn-secondary" onClick={() => navigate('/')} style={{ marginBottom: '2rem' }}>
-        <ArrowLeft size={18} /> Back to Hub
+        <ArrowLeft size={18} /> <BackToHubLabel />
       </button>
 
       <div style={{ marginBottom: '2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', flexWrap: 'wrap' }}>

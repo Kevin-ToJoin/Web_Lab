@@ -3,6 +3,7 @@ import { ArrowLeft, Car, Calculator, ShieldCheck, Percent } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { QALayout } from '../qa/QALayout';
 import { useQAPanel, type APIEndpoint } from '../qa/QAContext';
+import { BackToHubLabel } from '../i18n/BackToHubLabel';
 
 interface CoverageTier {
   id: string;
@@ -305,7 +306,7 @@ Agents price an auto policy from driver, vehicle, and coverage inputs.
   return (
     <div className="container animate-fade-in" style={{ paddingBottom: '4rem' }}>
       <button className="btn btn-secondary" onClick={() => navigate('/')} style={{ marginBottom: '2rem' }}>
-        <ArrowLeft size={18} /> Back to Hub
+        <ArrowLeft size={18} /> <BackToHubLabel />
       </button>
 
       <div style={{ marginBottom: '2rem' }}>
